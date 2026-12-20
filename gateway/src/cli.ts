@@ -1,35 +1,37 @@
 #!/usr/bin/env node
-// StePay gateway simulator. Plays the machine-side gateway: measures usage, encrypts it for the
-// UsageMeter and reports it on-chain. Plaintext usage never leaves this process.
+// StePay gateway simulator. Plays the charge point's gateway: meters delivered energy (Wh), encrypts it for
+// the UsageMeter and reports it on-chain. Plaintext readings never leave this process.
 import { parseArgs } from 'node:util';
 
 import { formatEther } from 'viem';
 
 import { MAX_UNITS, machineStatus, ReportOutcomeUnknownError, reportUsage, type MachineStatus } from './meter.ts';
 import { connect, isNetworkName, loadEnv, NETWORK_NAMES, type GatewayContext, type NetworkName } from './network.ts';
-import { readStdin, simulateMachine, UsageCounter } from './source.ts';
+import { readStdin, simulateCharge, UsageCounter, type SimulatedChargeOptions } from './source.ts';
 
 const USAGE = `Usage: stepay-gateway <command> [options]
 
 Commands:
   info                         Gateway address, balance and contract addresses
   status <machineId>           Public machine and meter state
-  report <machineId> <units>   Encrypt and report one usage reading
+  report <machineId> <Wh>      Encrypt and report one energy reading
   run <machineId>              Report usage on a fixed interval until stopped
 
 Options:
   --network <name>             ${NETWORK_NAMES.join(' | ')} (default: $STEPAY_NETWORK or localhost)
   --interval <seconds>         run: seconds between reports (default 30)
-  --source <sim|stdin>         run: simulated machine, or one integer per line on stdin (default sim)
-  --duty <0..1>                run --source sim: share of time the machine runs (default 0.6)
-  --rate <units>               run --source sim: units per running second (default 1)
-  --seed <n>                   run --source sim: random seed (default: current time)
+  --source <sim|stdin>         run: simulated EV charge, or one integer (Wh) per line on stdin (default sim)
+  --power <kW>                 run --source sim: charger's maximum power (default 11)
+  --battery <kWh>              run --source sim: usable battery capacity (default 60)
+  --soc <0..1>                 run --source sim: state of charge at plug-in (default 0.2)
+  --speed <x>                  run --source sim: simulated seconds per real second (default 1)
+  --seed <n>                   run --source sim: random seed for grid noise (default: current time)
   --reports <n>                run: stop after n reports (default: run until Ctrl+C)
   -h, --help                   Show this help
 
 The gateway key comes from GATEWAY_PRIVATE_KEY in the repository's .env.
-Every interval sends a report while a session is open, an encrypted 0 when the machine was idle,
-so the transaction rhythm does not reveal when the machine works.`;
+Every interval sends a report while a session is open, an encrypted 0 when no energy flowed,
+so the transaction rhythm does not reveal the charging curve or when the car is full.`;
 
 function fail(message: string): never {
   console.error(`error: ${message}`);
@@ -96,10 +98,15 @@ async function reportOnce(ctx: GatewayContext, machineId: bigint, units: bigint)
 interface RunOptions {
   intervalMs: number;
   source: 'sim' | 'stdin';
-  duty: number;
-  rate: number;
-  seed: number;
+  charge: SimulatedChargeOptions;
   maxReports: bigint | undefined;
+}
+
+function describeCharge(charge: SimulatedChargeOptions): string {
+  return (
+    `simulated EV charge (${String(charge.maxPowerKw)} kW, ${String(charge.batteryKwh)} kWh battery from ` +
+    `${String(Math.round(charge.startSoc * 100))} %, x${String(charge.speed)}, seed ${String(charge.seed)})`
+  );
 }
 
 const sleep = (ms: number, signal: AbortSignal) =>
@@ -118,7 +125,7 @@ async function run(ctx: GatewayContext, machineId: bigint, options: RunOptions):
   let sourceError: Error | undefined;
   const stopSource =
     options.source === 'sim'
-      ? simulateMachine(counter, { duty: options.duty, unitsPerSecond: options.rate, seed: options.seed })
+      ? simulateCharge(counter, options.charge)
       : readStdin(counter, (error) => {
           sourceError = error;
           stop.abort();
@@ -129,8 +136,8 @@ async function run(ctx: GatewayContext, machineId: bigint, options: RunOptions):
   });
 
   console.log(
-    `gateway ${ctx.account.address} metering machine ${String(machineId)} on ${ctx.network}, ` +
-      `every ${String(options.intervalMs / 1000)} s from ${options.source === 'sim' ? `simulator (seed ${String(options.seed)})` : 'stdin'}`,
+    `gateway ${ctx.account.address} metering charge point ${String(machineId)} on ${ctx.network}, ` +
+      `every ${String(options.intervalMs / 1000)} s from ${options.source === 'sim' ? describeCharge(options.charge) : 'stdin'}`,
   );
 
   let sent = 0n;
@@ -145,7 +152,7 @@ async function run(ctx: GatewayContext, machineId: bigint, options: RunOptions):
       const units = counter.drain();
       const time = new Date().toISOString().slice(11, 19);
       if (!(await machineStatus(ctx, machineId)).meterOpen) {
-        console.log(`${time} no open session${units > 0n ? `, ${String(units)} units not billed` : ''}`);
+        console.log(`${time} no open session${units > 0n ? `, ${String(units)} Wh not billed` : ''}`);
         continue;
       }
       const clamped = units > MAX_UNITS ? MAX_UNITS : units;
@@ -153,12 +160,12 @@ async function run(ctx: GatewayContext, machineId: bigint, options: RunOptions):
         const result = await reportUsage(ctx, machineId, clamped);
         sent += 1n;
         console.log(
-          `${time} report ${String(result.report)}: ${String(clamped)} units ` +
+          `${time} report ${String(result.report)}: ${String(clamped)} Wh ` +
             `(encrypt ${result.encryptMs.toFixed(0)} ms, confirm ${(result.confirmMs / 1000).toFixed(1)} s) ${result.hash}`,
         );
       } catch (error) {
         if (error instanceof ReportOutcomeUnknownError) {
-          console.error(`${time} ${error.message} Its ${String(clamped)} units are not resent.`);
+          console.error(`${time} ${error.message} Its ${String(clamped)} Wh are not resent.`);
         } else {
           // Nothing reached the chain: carry the units into the next report.
           counter.add(clamped);
@@ -179,8 +186,10 @@ async function main(): Promise<void> {
       network: { type: 'string' },
       interval: { type: 'string', default: '30' },
       source: { type: 'string', default: 'sim' },
-      duty: { type: 'string', default: '0.6' },
-      rate: { type: 'string', default: '1' },
+      power: { type: 'string', default: '11' },
+      battery: { type: 'string', default: '60' },
+      soc: { type: 'string', default: '0.2' },
+      speed: { type: 'string', default: '1' },
       seed: { type: 'string' },
       reports: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
@@ -207,7 +216,7 @@ async function main(): Promise<void> {
         console.log(describe(await machineStatus(ctx, parseUint('machineId', args[0], 2n ** 256n - 1n))));
         break;
       case 'report':
-        await reportOnce(ctx, parseUint('machineId', args[0], 2n ** 256n - 1n), parseUint('units', args[1]));
+        await reportOnce(ctx, parseUint('machineId', args[0], 2n ** 256n - 1n), parseUint('Wh', args[1]));
         break;
       case 'run': {
         const source = values.source;
@@ -215,10 +224,16 @@ async function main(): Promise<void> {
         await run(ctx, parseUint('machineId', args[0], 2n ** 256n - 1n), {
           intervalMs: parseNumber('--interval', values.interval, 1, 86_400) * 1000,
           source,
-          duty: parseNumber('--duty', values.duty, 0, 1),
-          rate: parseNumber('--rate', values.rate, 0, 1_000_000),
-          seed:
-            values.seed === undefined ? Date.now() % 2 ** 32 : Number(parseUint('--seed', values.seed, 2n ** 32n - 1n)),
+          charge: {
+            maxPowerKw: parseNumber('--power', values.power, 0, 1000),
+            batteryKwh: parseNumber('--battery', values.battery, 1, 1000),
+            startSoc: parseNumber('--soc', values.soc, 0, 1),
+            speed: parseNumber('--speed', values.speed, 1, 3600),
+            seed:
+              values.seed === undefined
+                ? Date.now() % 2 ** 32
+                : Number(parseUint('--seed', values.seed, 2n ** 32n - 1n)),
+          },
           maxReports: values.reports === undefined ? undefined : parseUint('--reports', values.reports),
         });
         break;

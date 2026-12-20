@@ -1,6 +1,6 @@
 // End-to-end run against a local Hardhat node with the cleartext FHEVM stack:
-// owner registers a machine with an encrypted price, renter funds escrow and opens a session,
-// the gateway CLI reports encrypted usage, the session settles, and each party decrypts only its own values.
+// owner registers a charge point with an encrypted tariff, renter (an EV fleet) funds escrow and opens a session,
+// the gateway CLI reports encrypted energy, the session settles, and each party decrypts only its own values.
 //
 //   npm run chain -w contracts            # terminal 1: Hardhat node + FHEVM stack
 //   npm run deploy:localhost -w contracts # writes deployments/localhost.json
@@ -17,8 +17,8 @@ import { connect, loadEnv, type GatewayContext } from '../src/network.ts';
 
 // Hardhat's public development mnemonic: these accounts only ever hold local test ETH.
 const HARDHAT_MNEMONIC = 'test test test test test test test test test test test junk';
-const PRICE = 1_000n; // token base units per usage unit
-const DEPOSIT = 500_000n;
+const PRICE = 300n; // token base units (6 decimals) per Wh: 0.30 cUSD per kWh
+const DEPOSIT = 1_000_000n; // 1 cUSD
 const SCRIPTED_UNITS = [20n, 22n];
 const STDIN_READINGS = ['5', '# comment lines are skipped', '7'];
 
@@ -96,11 +96,11 @@ try {
     params: [gateway.account.address, toHex(parseEther('10'))] as never,
   });
 
-  console.log('owner registers a machine with an encrypted price');
+  console.log('owner registers a charge point with an encrypted tariff');
   const registered = await send(owner, MachineRegistry, registryAbi, 'registerMachine', [
     gateway.account.address,
     ...(await encrypt(owner, MachineRegistry, PRICE)),
-    'ipfs://stepay-demo/cnc-mill-1',
+    'ipfs://stepay-demo/charger-1',
   ]);
   const [registeredEvent] = parseEventLogs({ abi: registryAbi, eventName: 'MachineRegistered', logs: registered.logs });
   const machineId = (registeredEvent.args as { machineId: bigint }).machineId;
@@ -115,13 +115,13 @@ try {
   const [startedEvent] = parseEventLogs({ abi: billingAbi, eventName: 'SessionStarted', logs: started.logs });
   const sessionId = (startedEvent.args as { sessionId: bigint }).sessionId;
 
-  console.log('gateway CLI reports usage');
+  console.log('gateway CLI reports delivered energy');
   const id = String(machineId);
   gatewayCli(['status', id]);
   for (const units of SCRIPTED_UNITS) gatewayCli(['report', id, String(units)]);
   // A device bridge feeding readings on stdin: both lines land in one report.
   gatewayCli(['run', id, '--source', 'stdin', '--interval', '1', '--reports', '1'], STDIN_READINGS.join('\n') + '\n');
-  gatewayCli(['run', id, '--interval', '2', '--reports', '2', '--duty', '1', '--rate', '3', '--seed', '1']);
+  gatewayCli(['run', id, '--interval', '2', '--reports', '2', '--power', '11', '--speed', '60', '--seed', '1']);
   assert.equal(await read<bigint>(gateway, UsageMeter, meterAbi, 'reportCount', [machineId]), 5n);
 
   const sessionUsage = await read<Hex>(gateway, UsageMeter, meterAbi, 'sessionUsage', [machineId]);
@@ -163,7 +163,7 @@ try {
   await assert.rejects(decrypt(gateway, StePayBilling, costHandle), NotEntitledError, 'gateway must not read cost');
 
   console.log(
-    `ok: machine ${id}, session ${String(sessionId)}: usage ${String(usage)} x price ${String(PRICE)} = ` +
+    `ok: charge point ${id}, session ${String(sessionId)}: ${String(usage)} Wh x ${String(PRICE)} per Wh = ` +
       `${String(cost)}, escrow left ${String(escrow)}, owner income ${String(income)}`,
   );
 } finally {
