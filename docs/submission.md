@@ -162,13 +162,13 @@ Everything was built during the hackathon (first commit 2026-12-20):
 
 ## Team
 
-Emre Şensoy, founder of EGEROBOTICS (İzmir, Türkiye). He is an embedded systems and electronics engineer, with
+Emre Şensoy, founder of EGEROBOTICS (İzmir, Türkiye): an embedded systems and electronics engineer with
 15+ years of building industrial hardware end to end: PCB, firmware and series production. That includes motor
 drives, EtherCAT I/O and networked machine terminals. EgePay comes from that work: machines and chargers produce the
 usage data, and the payment rail should not leak it.
 
-`TODO: add contact (X, Telegram or email) if the form asks for one.`
+Contact: emresensoy@gmail.com
 
 ## Fundraising status
 
-`TODO: for example "Not raised; bootstrapped."`
+Not raised; self-funded (bootstrapped).
