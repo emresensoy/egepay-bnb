@@ -68,6 +68,41 @@ The SDK's `hardhat` chain preset still carries the gateway chain ID and verifyin
 `src/network.ts` overrides them with the values of `@fhevm/host-contracts-cleartext` 0.14.2, the stack that
 `hardhat node` deploys.
 
+## BSC testnet end-to-end run
+
+```bash
+npm run deploy:bscTestnet -w contracts # writes deployments/bsc-testnet.json
+npm run e2e:testnet -w gateway
+```
+
+The run uses the deployed contracts, Zama's cUSDCMock and the public relayer. The roles are:
+
+- `DEPLOYER_PRIVATE_KEY` is the owner.
+- `GATEWAY_PRIVATE_KEY` is the gateway.
+- `DRIVER_PRIVATE_KEY` is the driver. The deployer tops up its gas when it runs low.
+- A fresh key each run is the auditor. Decrypting needs a signature, not gas.
+
+Steps:
+
+1. The owner registers a charge point with an encrypted tariff, approves the driver and appoints the auditor.
+2. The driver mints test USDC and wraps it into cUSDCMock.
+3. The driver deposits encrypted escrow and starts charging.
+4. This CLI reports 1.5 kWh.
+5. The driver stops the session, and the cost settles from escrow.
+
+The script then checks:
+
+- The driver's energy, cost, debt and escrow.
+- The owner's income.
+- The auditor's reads of cost and income.
+- The gateway is refused when it tries to decrypt.
+
+First run, 2026-12-20: about 90 s in all. Each encryption took about 6 s through the relayer and each transaction
+about 5 s to confirm.
+
+With the relayer transport, `@zama-fhe/sdk` 3.9.2 keeps threads running after `sdk.terminate()`, so the CLI and the
+script end with an explicit `process.exit`.
+
 ## Hardware path: energy meter, ESP32, charge-point controller
 
 The simulator stands in for this chain, which is not built in this repository:

@@ -16,7 +16,8 @@
     "e2e:local": "node e2e/local.ts",
     "typecheck": "tsc --noEmit",
     "lint": "npm run typecheck && prettier --check .",
-    "prettier:write": "prettier --write ."
+    "prettier:write": "prettier --write .",
+    "e2e:testnet": "node e2e/testnet.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
