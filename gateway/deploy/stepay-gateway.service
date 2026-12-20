@@ -1,0 +1,32 @@
+# StePay demo gateway on BSC testnet: meters a simulated charge for every open session on a charge point that
+# names this gateway (see gateway/README.md, "Demo gateway service").
+# Install: cp gateway/deploy/stepay-gateway.service /etc/systemd/system/ && systemctl enable --now stepay-gateway
+[Unit]
+Description=StePay demo gateway (BSC testnet)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hackathons/bnb-privacy/gateway
+Environment=PATH=/root/.local/share/node-v24.24.0/bin:/usr/bin:/bin
+# GATEWAY_PRIVATE_KEY comes from the repository's .env, read by the CLI.
+ExecStart=/root/.local/share/node-v24.24.0/bin/node src/cli.ts serve --network bscTestnet
+Restart=always
+RestartSec=15
+KillSignal=SIGTERM
+TimeoutStopSec=60
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

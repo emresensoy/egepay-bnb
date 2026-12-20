@@ -3,9 +3,10 @@
 // the UsageMeter and reports it on-chain. Plaintext readings never leave this process.
 import { parseArgs } from 'node:util';
 
-import { formatEther } from 'viem';
+import { formatEther, parseEther } from 'viem';
 
 import { MAX_UNITS, machineStatus, ReportOutcomeUnknownError, reportUsage, type MachineStatus } from './meter.ts';
+import { DEFAULT_SERVE_OPTIONS, serve } from './serve.ts';
 import { connect, isNetworkName, loadEnv, NETWORK_NAMES, type GatewayContext, type NetworkName } from './network.ts';
 import { readStdin, simulateCharge, UsageCounter, type SimulatedChargeOptions } from './source.ts';
 
@@ -16,17 +17,21 @@ Commands:
   status <machineId>           Public machine and meter state
   report <machineId> <Wh>      Encrypt and report one energy reading
   run <machineId>              Report usage on a fixed interval until stopped
+  serve                        Demo service: meter a simulated charge for every open session on any charge
+                               point that names this gateway, until each session stops or hits --max-minutes
 
 Options:
   --network <name>             ${NETWORK_NAMES.join(' | ')} (default: $STEPAY_NETWORK or localhost)
-  --interval <seconds>         run: seconds between reports (default 30)
+  --interval <seconds>         run, serve: seconds between reports (default 30; serve 20)
   --source <sim|stdin>         run: simulated EV charge, or one integer (Wh) per line on stdin (default sim)
-  --power <kW>                 run --source sim: charger's maximum power (default 11)
+  --power <kW>                 run --source sim, serve: charger's maximum power (default 11)
   --battery <kWh>              run --source sim: usable battery capacity (default 60)
   --soc <0..1>                 run --source sim: state of charge at plug-in (default 0.2)
-  --speed <x>                  run --source sim: simulated seconds per real second (default 1)
+  --speed <x>                  run --source sim, serve: simulated seconds per real second (default 1; serve 30)
   --seed <n>                   run --source sim: random seed for grid noise (default: current time)
   --reports <n>                run: stop after n reports (default: run until Ctrl+C)
+  --max-minutes <n>            serve: stop reporting for a session this long after it started (default 10)
+  --min-balance <BNB>          serve: pause reporting below this gas balance (default 0.01)
   -h, --help                   Show this help
 
 The gateway key comes from GATEWAY_PRIVATE_KEY in the repository's .env.
@@ -184,14 +189,16 @@ async function main(): Promise<void> {
     allowPositionals: true,
     options: {
       network: { type: 'string' },
-      interval: { type: 'string', default: '30' },
+      interval: { type: 'string' },
       source: { type: 'string', default: 'sim' },
       power: { type: 'string', default: '11' },
       battery: { type: 'string', default: '60' },
       soc: { type: 'string', default: '0.2' },
-      speed: { type: 'string', default: '1' },
+      speed: { type: 'string' },
       seed: { type: 'string' },
       reports: { type: 'string' },
+      'max-minutes': { type: 'string' },
+      'min-balance': { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -222,13 +229,13 @@ async function main(): Promise<void> {
         const source = values.source;
         if (source !== 'sim' && source !== 'stdin') fail('--source must be sim or stdin');
         await run(ctx, parseUint('machineId', args[0], 2n ** 256n - 1n), {
-          intervalMs: parseNumber('--interval', values.interval, 1, 86_400) * 1000,
+          intervalMs: parseNumber('--interval', values.interval ?? '30', 1, 86_400) * 1000,
           source,
           charge: {
             maxPowerKw: parseNumber('--power', values.power, 0, 1000),
             batteryKwh: parseNumber('--battery', values.battery, 1, 1000),
             startSoc: parseNumber('--soc', values.soc, 0, 1),
-            speed: parseNumber('--speed', values.speed, 1, 3600),
+            speed: parseNumber('--speed', values.speed ?? '1', 1, 3600),
             seed:
               values.seed === undefined
                 ? Date.now() % 2 ** 32
@@ -236,6 +243,33 @@ async function main(): Promise<void> {
           },
           maxReports: values.reports === undefined ? undefined : parseUint('--reports', values.reports),
         });
+        break;
+      }
+      case 'serve': {
+        const stop = new AbortController();
+        for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => stop.abort());
+        const defaults = DEFAULT_SERVE_OPTIONS;
+        await serve(
+          ctx,
+          {
+            intervalMs:
+              values.interval === undefined
+                ? defaults.intervalMs
+                : parseNumber('--interval', values.interval, 5, 86_400) * 1000,
+            maxPowerKw: parseNumber('--power', values.power, 0, 1000),
+            speed: values.speed === undefined ? defaults.speed : parseNumber('--speed', values.speed, 1, 3600),
+            maxSessionMs:
+              values['max-minutes'] === undefined
+                ? defaults.maxSessionMs
+                : parseNumber('--max-minutes', values['max-minutes'], 1, 1440) * 60_000,
+            minBalance:
+              values['min-balance'] === undefined
+                ? defaults.minBalance
+                : parseEther(String(parseNumber('--min-balance', values['min-balance'], 0, 100))),
+            lookback: defaults.lookback,
+          },
+          stop.signal,
+        );
         break;
       }
       default:

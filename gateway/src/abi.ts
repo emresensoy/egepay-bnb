@@ -14,3 +14,8 @@ export const usageMeterAbi = parseAbi([
 export const machineRegistryAbi = parseAbi([
   'function machine(uint256 machineId) view returns (address owner, address gateway, address auditor, bool active, string metadataURI)',
 ]);
+
+export const stePayBillingAbi = parseAbi([
+  'function sessionCount() view returns (uint256)',
+  'function sessionInfo(uint256 sessionId) view returns (uint256 machineId, address renter, uint64 startedAt, uint64 endedAt, bool open)',
+]);
