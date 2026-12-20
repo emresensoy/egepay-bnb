@@ -20,7 +20,9 @@
     "prettier:write": "prettier --write \"**/*.{js,json,md,ts,yml}\"",
     "test": "hardhat test",
     "test:coverage": "hardhat test --coverage",
-    "verify:bscTestnet": "hardhat verify --network bscTestnet"
+    "verify:bscTestnet": "hardhat verify --network bscTestnet",
+    "deploy:localhost": "hardhat run scripts/deploy.ts --network localhost",
+    "deploy:bscTestnet": "hardhat run scripts/deploy.ts --network bscTestnet"
   },
   "dependencies": {
     "@fhevm/solidity": "^0.14.9",

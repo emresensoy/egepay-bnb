@@ -17,3 +17,6 @@ coverage
 claude.sh
 .DS_Store
 *.log
+
+# local-chain deployments (BSC testnet addresses are committed)
+deployments/localhost.json
