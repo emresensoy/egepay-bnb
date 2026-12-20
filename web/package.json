@@ -15,7 +15,8 @@
     "abi": "node scripts/export-abi.ts",
     "typecheck": "tsc --noEmit",
     "lint": "npm run typecheck && prettier --check .",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:static": "STEPAY_STATIC_EXPORT=1 STEPAY_BASE_PATH=/stepay next build"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

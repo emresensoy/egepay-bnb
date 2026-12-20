@@ -2,9 +2,16 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import type { NextConfig } from 'next';
 
+// `npm run build:static` sets STEPAY_STATIC_EXPORT: a static export served under STEPAY_BASE_PATH (/stepay on
+// www.egerobotics.com), without the local development chain.
+const staticExport = process.env.STEPAY_STATIC_EXPORT === '1';
+const basePath = process.env.STEPAY_BASE_PATH ?? '';
+
 // Contract addresses come from the deploy script's output at build time. A network without a deployment
 // file is shown as "not deployed"; deployments/localhost.json exists only on a developer's machine.
-const DEPLOYMENT_FILES = { 97: 'bsc-testnet.json', 31337: 'localhost.json' };
+const DEPLOYMENT_FILES: Record<string, string> = staticExport
+  ? { 97: 'bsc-testnet.json' }
+  : { 97: 'bsc-testnet.json', 31337: 'localhost.json' };
 
 function readDeployments(): Record<string, unknown> {
   const deployments: Record<string, unknown> = {};
@@ -15,6 +22,8 @@ function readDeployments(): Record<string, unknown> {
   return deployments;
 }
 
+// Served by `next start` (development and e2e). The static export gets the same headers from nginx
+// (deploy/nginx-stepay.conf).
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -25,8 +34,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_STEPAY_DEPLOYMENTS: JSON.stringify(readDeployments()),
+    NEXT_PUBLIC_STEPAY_LOCAL_CHAIN: staticExport ? '' : '1',
   },
-  headers: async () => [{ source: '/(.*)', headers: securityHeaders }],
+  ...(staticExport
+    ? { output: 'export', basePath, trailingSlash: true }
+    : { headers: async () => [{ source: '/(.*)', headers: securityHeaders }] }),
 };
 
 export default nextConfig;

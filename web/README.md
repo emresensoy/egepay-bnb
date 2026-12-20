@@ -52,13 +52,19 @@ opens one browser context per role, each with an injected wallet that the node s
 
 To use an already installed Chromium build, set `PLAYWRIGHT_CHROMIUM_PATH`.
 
-## Deploy (Vercel)
+## Publish
 
-1. Import the repository and set Root Directory to `web`. Vercel installs the npm workspace from the repository root.
-2. Keep "Include files outside the root directory" on, because the build reads `../deployments/bsc-testnet.json`.
-3. No environment variables are required. Optionally set `NEXT_PUBLIC_BSC_TESTNET_RPC_URL` to use another BSC
-   testnet RPC.
+The public demo is a static export served by nginx at https://www.egerobotics.com/stepay/. On the web server, run
+this from the repository root:
 
-The public testnet relayer needs no API key, so the app talks to it directly and has no server routes.
+```bash
+web/deploy/publish.sh   # build:static (base path /stepay, BSC testnet only) and rsync to /var/www/stepay
+```
+
+`deploy/nginx-stepay.conf` is installed as `/etc/nginx/snippets/stepay.conf` and included from the
+`www.egerobotics.com` server block. It also sets the security headers that `next start` sets in development.
+The public testnet relayer needs no API key, so the app talks to it directly and needs no server routes or
+environment variables. `NEXT_PUBLIC_BSC_TESTNET_RPC_URL` optionally replaces the BSC testnet RPC.
+
 Cross-origin isolation headers (COOP/COEP) are not set. The SDK documents them as optional: they only enable
 multi-threaded WASM, and they break some wallet pop-ups.

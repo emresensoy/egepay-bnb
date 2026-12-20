@@ -34,7 +34,7 @@ const localFheChain = {
 
 const bscTestnetRpc = process.env.NEXT_PUBLIC_BSC_TESTNET_RPC_URL || bscTestnetFhe.network;
 
-export const NETWORKS: readonly StePayNetwork[] = [
+const ALL_NETWORKS: readonly StePayNetwork[] = [
   {
     chain: bscTestnet,
     fheChain: { ...bscTestnetFhe, network: bscTestnetRpc },
@@ -54,6 +54,11 @@ export const NETWORKS: readonly StePayNetwork[] = [
     deployment: deployments[hardhat.id],
   },
 ];
+
+/** The public build offers BSC testnet only; the local Hardhat chain is for development. */
+export const NETWORKS = ALL_NETWORKS.filter(
+  (network) => network.transport === 'relayer' || process.env.NEXT_PUBLIC_STEPAY_LOCAL_CHAIN === '1',
+);
 
 export function networkFor(chainId: number | undefined): StePayNetwork | undefined {
   return NETWORKS.find((network) => network.chain.id === chainId);
