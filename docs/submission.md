@@ -24,7 +24,7 @@ Zama FHE.
 | Live demo (app)     | https://www.egerobotics.com/egepay/                                                 |
 | Code                | https://github.com/emresensoy/egepay-bnb                                            |
 | Video pitch         | `TODO: video link`                                                                  |
-| Social introduction | `TODO: X post link`                                                                 |
+| Social introduction | https://x.com/emresensoy/status/2134665645375557969                                 |
 | EgePayBilling       | https://testnet.bscscan.com/address/0xb3ae11ef9991c8d8c53c3c56c26662a8889371f6#code |
 | UsageMeter          | https://testnet.bscscan.com/address/0xaa84dfce68900d913e4822d070e3d448723e20f9#code |
 | MachineRegistry     | https://testnet.bscscan.com/address/0x3ee7976f2676e0ea0a5a69d4f589522039b361c2#code |
