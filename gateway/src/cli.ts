@@ -247,3 +247,6 @@ async function main(): Promise<void> {
 }
 
 await main();
+// With the relayer transport (BSC testnet), @zama-fhe/sdk 3.9.2 leaves threads running after sdk.terminate()
+// (no JS handle stays open; reproduced with a bare encrypt + terminate), so the process would never exit.
+process.exit(process.exitCode ?? 0);
