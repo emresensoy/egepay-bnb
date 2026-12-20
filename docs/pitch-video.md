@@ -52,11 +52,17 @@ on BNB Smart Chain testnet against the deployed contracts. Nothing is mocked.
   - Settlement is all-or-nothing.
   - The token is a test token.
     The README lists these under "Limitations".
-- **Music.** Low and royalty-free. The voice must stay clearly above it.
+- **Music.** "Inspired" by Kevin MacLeod, used under CC BY 4.0. `make-opening.sh` also writes
+  `media/music-bed.m4a`, a 3:00 bed at about −28 LUFS with fades, to lay under the narration (voice around
+  −16 LUFS). The opening shot carries the same track at −18 LUFS. Duck it under the voice where the narration
+  starts.
 - **Export.** 1080p, MP4 (H.264). Upload where the HackQuest submission form accepts it (YouTube unlisted or similar).
   Publishing the video needs the owner's go-ahead.
 
 ## Credits
+
+Music: "Inspired" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License,
+http://creativecommons.org/licenses/by/4.0/. Put this line in the video description or the end card.
 
 Stock footage from [Pexels](https://www.pexels.com/license/): videos
 [9790139](https://www.pexels.com/video/9790139/), [9790138](https://www.pexels.com/video/9790138/) and
