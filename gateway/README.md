@@ -103,6 +103,39 @@ about 5 s to confirm.
 With the relayer transport, `@zama-fhe/sdk` 3.9.2 keeps threads running after `sdk.terminate()`, so the CLI and the
 script end with an explicit `process.exit`.
 
+## Demo gateway service
+
+`serve` runs the gateway for the live demo, so visitors can try the whole flow without the CLI:
+
+```bash
+npm run gateway -w gateway -- serve --network bscTestnet
+```
+
+On every tick (default 20 s), the service does the following:
+
+1. It scans `StePayBilling` for new sessions. It picks up each open session whose charge point names this gateway.
+2. For each such session, it reports a simulated EV charge (11 kW, sped up 30×). The battery size and state of
+   charge vary per session.
+3. When the driver or the owner stops a session, it stops metering that session.
+
+Limits that keep visitors from draining the gateway's gas:
+
+- **Session age.** A session older than `--max-minutes` (default 10) gets no more reports. The age comes from the
+  session's on-chain start time, so a restart cannot reset it.
+- **Gas balance.** Reporting pauses while the gas balance is below `--min-balance` (default 0.01 BNB).
+
+A report costs about 600k gas, so a 10-minute demo session costs under 0.002 tBNB.
+
+On the demo server the service runs as a systemd unit, [`deploy/stepay-gateway.service`](deploy/stepay-gateway.service):
+
+```bash
+cp gateway/deploy/stepay-gateway.service /etc/systemd/system/
+systemctl enable --now stepay-gateway
+journalctl -u stepay-gateway -f
+```
+
+The web app prefills this gateway's address in the register form (`demoGateway` in `web/src/lib/networks.ts`).
+
 ## Hardware path: energy meter, ESP32, charge-point controller
 
 The simulator stands in for this chain, which is not built in this repository:

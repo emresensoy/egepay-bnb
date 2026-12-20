@@ -134,24 +134,22 @@ How the model holds up:
 
 1. Open https://www.egerobotics.com/stepay/ and connect a wallet on BNB Smart Chain testnet (chain 97). Get gas from
    a tBNB faucet.
-2. **Owner tab:** register a charge point. Give it a label, a tariff such as 0.30 cUSD/kWh, and the address of the
-   gateway that will report energy. On the charge point's card, approve a driver address. It can be your own
-   address.
+2. **Owner tab:** register a charge point with a label and a tariff such as 0.30 cUSD/kWh. The gateway field is
+   prefilled with the StePay demo gateway, a service on our server. On the charge point's card, approve a driver
+   address. It can be your own address.
 3. **Driver tab:** click "Mint and wrap 100 test USDC", deposit to escrow, then click "Start charging".
-4. Report energy with the gateway CLI. Use the private key of the gateway address from step 2, set as
-   `GATEWAY_PRIVATE_KEY` in `.env`:
-
-   ```bash
-   npm run gateway -w gateway -- report <chargePointId> 1500 --network bscTestnet
-   ```
-
-   To simulate a whole charge instead, use `run <chargePointId> --power 11 --speed 60`.
-
+4. Wait. The demo gateway picks up the session and reports an encrypted reading every 20 seconds. Each reading is
+   a simulated 11 kW charge, sped up 30×, so about 1.8 kWh per reading. It stops reporting after 10 minutes.
+   "Energy" in the session row grows live.
 5. **Driver tab:** click "Stop and pay". Then click "Unlock my encrypted values", which is a free signature, to
    see energy, cost, debt and escrow.
 6. **Owner tab:** appoint an auditor. Then open the **Auditor tab** with the auditor's wallet.
 
 The panel on the right of every tab shows what is encrypted and who can decrypt it, with your role highlighted.
+
+To use your own gateway instead, register its address and report with the CLI. Put the gateway's private key in
+`.env` as `GATEWAY_PRIVATE_KEY`, then run
+`npm run gateway -w gateway -- run <chargePointId> --power 11 --speed 60 --network bscTestnet`.
 
 ### Local, from source
 
