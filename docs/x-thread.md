@@ -55,4 +55,4 @@ Built for the BNB Privacy Hackathon, Zama track "Confidential Onchain Finance".
 
 Code: https://github.com/emresensoy/stepay-bnb Demo video: <video>
 
-Thanks @BNBCHAIN and @zama for the tooling. Feedback welcome. 
+Thanks @BNBCHAIN and @zama for the tooling. Feedback welcome.
