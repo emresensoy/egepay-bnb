@@ -1,0 +1,306 @@
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --text: #1c2430;
+  --muted: #6b7685;
+  --line: #e2e6ec;
+  --accent: #f0b90b;
+  --accent-text: #1c2430;
+  --ok: #157f3b;
+  --bad: #b42318;
+  --lock: #5b4bd6;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.tagline,
+.blurb,
+.muted,
+.hint {
+  color: var(--muted);
+}
+
+.tagline {
+  margin: 4px 0 0;
+}
+
+.account,
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.row {
+  margin: 8px 0;
+}
+
+.badge {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: var(--panel);
+  font-size: 14px;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs button {
+  background: none;
+  color: var(--muted);
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 10px 14px;
+}
+
+.tabs button.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel,
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.card h4 {
+  margin: 14px 0 4px;
+  font-size: 14px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.cards .card {
+  margin-bottom: 0;
+}
+
+.unlock {
+  border-color: var(--lock);
+}
+
+.confidentiality {
+  position: sticky;
+  top: 16px;
+  font-size: 14px;
+}
+
+.confidentiality table,
+.sessions {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.confidentiality th,
+.confidentiality td,
+.sessions th,
+.sessions td {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.confidentiality table th:not(:first-child),
+.confidentiality table td:not(:first-child) {
+  text-align: center;
+}
+
+.confidentiality .you {
+  background: #fff7d6;
+}
+
+.confidentiality td.yes,
+.confidentiality td.own {
+  color: var(--ok);
+}
+
+.confidentiality td.no {
+  color: var(--muted);
+}
+
+.warning {
+  background: #fff4e5;
+  border: 1px solid #f5c37a;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.locked {
+  color: var(--lock);
+}
+
+.locked::before {
+  content: '🔒 ';
+}
+
+.denied {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.clear {
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+}
+
+.form label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+input {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+button {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+button.link {
+  background: none;
+  border: none;
+  padding: 0 4px;
+  color: var(--lock);
+  text-decoration: underline;
+}
+
+.addresses {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.status {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.status.error {
+  color: var(--bad);
+}
+
+.status.done {
+  color: var(--ok);
+}
+
+.sessions {
+  font-size: 14px;
+}
