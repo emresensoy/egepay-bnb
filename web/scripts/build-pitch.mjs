@@ -259,14 +259,26 @@ const scenes = {
 await browser.close();
 
 // ---------------------------------------------------------------- app segments: speed ramps and captions
-// parts: [file, from, to, speed]; captions: [from, to, text] in segment time; box: highlight rectangle.
+// Cut points come from the cue marks record-pitch.mjs wrote, so a new take needs no edits here.
+const CUES = Object.fromEntries(
+  [...readFileSync(`${REC}/cues.md`, 'utf8').matchAll(/^\| (\w+) \| ([\w:]+) \| ([\d.]+) \|$/gm)].map((m) => [
+    `${m[1]} ${m[2]}`,
+    Number(m[3]),
+  ]),
+);
+const cue = (name) => {
+  if (!(name in CUES)) throw new Error(`cue "${name}" missing from cues.md`);
+  return CUES[name];
+};
+// parts: [file, from, to, speed]; speed 'fill' plays the part as fast as needed to end with the segment.
+// captions: [from, to, text] in segment time; box: highlight rectangle.
 const APP = {
   s04: {
     parts: [
-      ['owner.mp4', 8.4, 17.5, 1],
-      ['owner.mp4', 17.5, 37.7, 6],
-      ['owner.mp4', 37.7, 41.0, 1],
-      ['owner.mp4', 41.0, 45.7, 4],
+      ['owner.mp4', cue('owner register:start'), cue('owner register:start') + 9.1, 1],
+      ['owner.mp4', cue('owner register:start') + 9.1, cue('owner register:done'), 6],
+      ['owner.mp4', cue('owner approve:start'), cue('owner approve:start') + 3.3, 1],
+      ['owner.mp4', cue('owner approve:start') + 3.3, cue('owner approve:done'), 'fill'],
     ],
     captions: [
       [0.8, 8.6, 'The tariff is encrypted in the browser before it is sent'],
@@ -277,9 +289,9 @@ const APP = {
   },
   s05: {
     parts: [
-      ['driver.mp4', 28.3, 31.5, 1],
-      ['driver.mp4', 31.5, 60.0, 6],
-      ['driver.mp4', 60.0, 65.8, 1.4],
+      ['driver.mp4', cue('driver deposit:start'), cue('driver deposit:start') + 3.2, 1],
+      ['driver.mp4', cue('driver deposit:start') + 3.2, cue('driver deposit:done'), 6],
+      ['driver.mp4', cue('driver start:start'), cue('driver start:done'), 'fill'],
     ],
     captions: [
       [0.5, 7.8, 'The deposit amount is encrypted before it leaves the browser'],
@@ -288,8 +300,8 @@ const APP = {
   },
   s06: {
     parts: [
-      ['gateway-terminal.mp4', 0, 16.8, 2],
-      ['driver.mp4', 65.8, 145.7, 10],
+      ['gateway-terminal.mp4', 0, duration(`${REC}/gateway-terminal.mp4`), 2],
+      ['driver.mp4', cue('driver charging:start'), cue('driver charging:done'), 'fill'],
     ],
     captions: [
       [0.4, 8.2, 'Gateway log: readings stay on the charger, only ciphertexts go on-chain'],
@@ -297,7 +309,7 @@ const APP = {
     ],
   },
   s08: {
-    parts: [['driver.mp4', 145.7, 163.3, 1]],
+    parts: [['driver.mp4', cue('driver stop:start'), cue('driver stop:done'), 1]],
     captions: [
       [0.5, 6.0, 'Stop and pay'],
       [6.4, 12.4, 'cost = energy × tariff, computed on ciphertexts'],
@@ -306,9 +318,9 @@ const APP = {
   },
   s09: {
     parts: [
-      ['owner.mp4', 234.5, 237.8, 1],
-      ['owner.mp4', 237.8, 246.2, 2],
-      ['auditor.mp4', 8.5, 17.4, 1.3],
+      ['owner.mp4', cue('owner income:done') - 3.3, cue('owner income:done'), 1],
+      ['owner.mp4', cue('owner auditor:start'), cue('owner auditor:done'), 2],
+      ['auditor.mp4', cue('auditor view:start'), cue('auditor view:done'), 'fill'],
     ],
     captions: [
       [0.3, 3.2, 'Owner: income and lifetime energy per charger'],
@@ -323,7 +335,10 @@ function buildApp(id, spec, length) {
   const chains = [];
   let t = 0;
   const fast = [];
+  const fixed = spec.parts.reduce((sum, [, from, to, speed]) => sum + (speed === 'fill' ? 0 : (to - from) / speed), 0);
   spec.parts.forEach(([file, from, to, speed], i) => {
+    // A fill part never plays slower than real time; the last frame is held instead.
+    if (speed === 'fill') speed = Math.max(1, Math.round(((to - from) / Math.max(length - fixed, 0.5)) * 10) / 10);
     inputs.push('-ss', String(from), '-t', String(to - from), '-i', `${REC}/${file}`);
     chains.push(`[${i}:v]fps=${FPS},scale=${W}:${H},setsar=1,setpts=(PTS-STARTPTS)/${speed}[p${i}]`);
     const out = (to - from) / speed;
