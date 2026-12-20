@@ -13,6 +13,7 @@
   },
   "scripts": {
     "gateway": "node src/cli.ts",
+    "e2e:local": "node e2e/local.ts",
     "typecheck": "tsc --noEmit",
     "lint": "npm run typecheck && prettier --check .",
     "prettier:write": "prettier --write ."
