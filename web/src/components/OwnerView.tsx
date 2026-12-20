@@ -41,13 +41,14 @@ export function OwnerView() {
 }
 
 function RegisterChargePoint() {
-  const { deployment } = useStePay();
+  const { deployment, network } = useStePay();
+  const demoGateway = network.demoGateway;
   const registry = deployment.contracts.MachineRegistry;
   const encrypt = useEncryptUint64();
   const { writeContractAsync } = useWriteContract();
   const { state, run, busy } = useAction();
   const [label, setLabel] = useState('');
-  const [gateway, setGateway] = useState('');
+  const [gateway, setGateway] = useState<string>(demoGateway ?? '');
   const [tariff, setTariff] = useState('0.30');
 
   const submit = (event: FormEvent) => {
@@ -80,6 +81,24 @@ function RegisterChargePoint() {
           Gateway address (public)
           <input value={gateway} onChange={(e) => setGateway(e.target.value)} placeholder="0x…" required />
         </label>
+        {demoGateway && (
+          <p className="hint">
+            {sameAddress(gateway, demoGateway) ? (
+              <>
+                This is the StePay demo gateway. While a session is open it reports a simulated 11 kW charge, sped up
+                30×, every 20 seconds for up to 10 minutes. Each reading is encrypted before it is sent.
+              </>
+            ) : (
+              <>
+                Enter your own gateway, or{' '}
+                <button type="button" className="link" onClick={() => setGateway(demoGateway)}>
+                  use the demo gateway
+                </button>{' '}
+                that reports simulated charging for you.
+              </>
+            )}
+          </p>
+        )}
         <label>
           Tariff in cUSD per kWh (encrypted in your browser)
           <input value={tariff} onChange={(e) => setTariff(e.target.value)} inputMode="decimal" required />

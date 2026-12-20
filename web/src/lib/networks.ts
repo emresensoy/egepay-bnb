@@ -18,6 +18,8 @@ export interface StePayNetwork {
   explorer?: string;
   /** How the driver gets test tokens: mint the mock directly, or mint USDCMock and wrap it into cUSDCMock. */
   faucet: { kind: 'mint' } | { kind: 'wrap'; underlying: Address };
+  /** Gateway service run for the public demo (gateway/src/serve.ts): it meters every open session on charge points that name it. */
+  demoGateway?: Address;
   deployment?: Deployment;
 }
 
@@ -43,6 +45,7 @@ const ALL_NETWORKS: readonly StePayNetwork[] = [
     explorer: 'https://testnet.bscscan.com',
     // Zama's USDCMock on BSC testnet, from the protocol registry (testnet.json); anyone may mint it.
     faucet: { kind: 'wrap', underlying: '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC' },
+    demoGateway: '0xF65a05BBb670c25b5f9bb36F899E63Aa4c4b2b0a',
     deployment: deployments[bscTestnet.id],
   },
   {
