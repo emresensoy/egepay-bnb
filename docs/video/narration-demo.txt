@@ -1,0 +1,14 @@
+# Demo video narration for TTS, one segment per line: <segment id>|<text>. Spelled for the voice (Eggeh Pay, B N B,
+# U S D C). Every app shot is a real transaction on BNB Smart Chain testnet, recorded by web/scripts/record-pitch.mjs.
+d01|This is a walkthrough of Eggeh Pay, live on B N B Smart Chain testnet. Every step you see is a real transaction, with three separate wallets: a charge point owner, a driver, and an auditor.
+d02|First, the charge point owner registers a charger. The label and the gateway address are public. The tariff, thirty cents per kilowatt hour, is encrypted in the browser, and sent with a zero-knowledge proof.
+d03|The owner approves the driver's address. On every screen, this panel shows which values are encrypted, and who can decrypt each one.
+d04|Now the driver. One free signature unlocks their own encrypted values. The test faucet mints U S D C, and wraps it into the confidential token.
+d05|The driver deposits ten tokens into escrow. The amount is encrypted before it leaves the browser. Then the driver starts charging.
+d06|The demo gateway picks up the session. Every twenty seconds, it encrypts a meter reading, and sends it on chain. The readings never appear in clear.
+d07|The driver watches the energy rise, decrypted live in their own browser. Nobody else can read these numbers.
+d08|Stop and pay. The contract multiplies the encrypted energy by the encrypted tariff, takes the cost from escrow, and pays the owner. The driver decrypts the result: the energy, the cost, and no unpaid debt.
+d09|On chain, these transactions carry only ciphertext handles. No energy, no price, no amount.
+d10|The owner decrypts income, and lifetime energy, for the charger.
+d11|Finally, the owner appoints an auditor. The auditor sees the tariff, and every value from the appointment on. The session that closed before stays hidden.
+d12|That is Eggeh Pay: confidential charging payments on B N B Chain, powered by Zama. Try the live demo, and read the code, at the links on screen.

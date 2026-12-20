@@ -71,6 +71,12 @@ PLAYWRIGHT_CHROMIUM_PATH=<chromium> node web/scripts/build-pitch.mjs
 
 Output: `media/egepay-pitch.mp4` (1080p30, H.264 + AAC) and `media/egepay-pitch.srt`.
 
+## Demo video
+
+`web/scripts/build-demo.mjs` builds a separate 2:27 product demo from the same recordings: the whole flow, step by
+step, with captions, a quieter music bed and its own narration in `docs/video/narration-demo.txt`. Both builds share
+`web/scripts/video-lib.mjs`. Output: `media/egepay-demo.mp4` and `media/egepay-demo.srt`.
+
 ## Script
 
 | Time      | Shot (picture)                                                                                                                                                                                                      | Narration (voice-over)                                                                                                                                                                                                                                                                      |
