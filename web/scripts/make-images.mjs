@@ -3,9 +3,10 @@
 //   node web/scripts/make-images.mjs
 //
 // Needs media/recordings/driver.mp4 and cues.md from record-pitch.mjs.
-// Output (git-ignored): media/egepay-logo.png (512×512) and media/egepay-cover.png (1920×1080).
+// Output (git-ignored): media/egepay-logo.png (512×512), media/egepay-cover.png (1920×1080) and, for the
+// submission's image gallery, media/gallery/1-4*.png (1280×720). Gallery 4 is taken from media/egepay-pitch.mp4.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 import { chromium } from '@playwright/test';
 
@@ -66,10 +67,50 @@ const cover = `<!doctype html><html><head><style>${BASE}
   <img src="${screenshot}">
   </body></html>`;
 
+// Gallery 3: the same session as the driver and the auditor see it, beside the access table.
+const frame = (file, at, crop) => {
+  const out = `${MEDIA}build/${crop.replace(/:/g, '-')}.png`;
+  execFileSync('ffmpeg', [
+    '-v',
+    'error',
+    '-y',
+    '-ss',
+    String(at),
+    '-i',
+    `${MEDIA}recordings/${file}`,
+    '-frames:v',
+    '1',
+    '-vf',
+    `crop=${crop}`,
+    out,
+  ]);
+  return `data:image/png;base64,${readFileSync(out).toString('base64')}`;
+};
+const auditorDone = Number(
+  readFileSync(`${MEDIA}recordings/cues.md`, 'utf8').match(/^\| auditor \| view:done \| ([\d.]+) \|$/m)[1],
+);
+const driverRow = frame('driver.mp4', stopDone + 1, '816:151:345:832');
+const auditorRow = frame('auditor.mp4', auditorDone, '816:198:345:492');
+const panel = frame('driver.mp4', stopDone + 1, '400:730:1178:190');
+const views = `<!doctype html><html><head><style>${BASE}
+  body{width:1280px;height:720px;padding:34px 44px}
+  h1{font-size:36px;margin-bottom:6px} .sub{color:#c9d1dc;font-size:20px;margin-bottom:22px}
+  .row{display:flex;gap:28px} .col{width:760px} .label{color:#f0b90b;font-size:20px;font-weight:bold;margin:0 0 8px}
+  .col img{width:760px;border-radius:10px;display:block;margin-bottom:20px} .panel img{height:540px;border-radius:10px}
+  </style></head><body>
+  <h1>One session, two views</h1><div class="sub">Each party decrypts only the values it was granted</div>
+  <div class="row"><div class="col">
+    <div class="label">Driver: own energy, cost and debt</div><img src="${driverRow}">
+    <div class="label">Auditor appointed later: earlier sessions stay hidden</div><img src="${auditorRow}">
+  </div><div class="panel"><img src="${panel}"></div></div>
+  </body></html>`;
+
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH });
+mkdirSync(`${MEDIA}gallery`, { recursive: true });
 for (const [name, html, width, height] of [
   ['egepay-logo.png', logo, 512, 512],
   ['egepay-cover.png', cover, 1920, 1080],
+  ['gallery/3-who-sees-what.png', views, 1280, 720],
 ]) {
   const page = await browser.newPage({ viewport: { width, height } });
   await page.setContent(html, { waitUntil: 'load' });
@@ -79,3 +120,23 @@ for (const [name, html, width, height] of [
   console.log(`wrote media/${name}`);
 }
 await browser.close();
+
+// Gallery 1, 2 and 4: the cover, the architecture diagram and the video's "What the chain sees" scene.
+const scale = (input, output, seek = []) =>
+  execFileSync('ffmpeg', [
+    '-v',
+    'error',
+    '-y',
+    ...seek,
+    '-i',
+    input,
+    '-frames:v',
+    '1',
+    '-vf',
+    'scale=1280:720:flags=lanczos',
+    output,
+  ]);
+scale(`${MEDIA}egepay-cover.png`, `${MEDIA}gallery/1-cover.png`);
+scale(`${MEDIA}recordings/architecture.png`, `${MEDIA}gallery/2-architecture.png`);
+scale(`${MEDIA}egepay-pitch.mp4`, `${MEDIA}gallery/4-what-the-chain-sees.png`, ['-ss', '113']);
+console.log('wrote media/gallery/');
