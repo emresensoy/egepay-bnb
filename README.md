@@ -12,6 +12,8 @@ Entry for the BNB Privacy Hackathon (HackQuest), Zama track "Confidential Onchai
 
 > Work in progress. Architecture, confidentiality model, deployment and demo sections are added as milestones land.
 
+**Live demo:** https://www.egerobotics.com/stepay/ (BNB Smart Chain testnet; any injected wallet such as MetaMask)
+
 ## Repository layout
 
 | Path         | Contents                                                                               |
@@ -41,6 +43,17 @@ For BSC testnet, copy `.env.example` to `.env` and fill in the testnet keys. `.e
 BNB Smart Chain testnet, chain ID 97. Zama protocol addresses come from the
 [Zama protocol registry](https://github.com/zama-ai/protocol-registry); contracts read them through
 `ZamaBscConfig` instead of hard-coding them.
+
+Deployed and verified (addresses also in [`deployments/bsc-testnet.json`](deployments/bsc-testnet.json)):
+
+| Contract         | Address                                                                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| MachineRegistry  | [`0x6e7494d418404336bc0683859d99d06ba2172518`](https://testnet.bscscan.com/address/0x6e7494d418404336bc0683859d99d06ba2172518#code) |
+| UsageMeter       | [`0x5703834d605496099108a44b069891db305a2fb9`](https://testnet.bscscan.com/address/0x5703834d605496099108a44b069891db305a2fb9#code) |
+| StePayBilling    | [`0xbeee3c8d1a39b499f327fe19afe2e0530eb5821b`](https://testnet.bscscan.com/address/0xbeee3c8d1a39b499f327fe19afe2e0530eb5821b#code) |
+| cUSDCMock (Zama) | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78)      |
+
+`npm run e2e:testnet -w gateway` runs the whole flow against these contracts ([gateway README](gateway/README.md)).
 
 ## License
 
