@@ -20,3 +20,9 @@ claude.sh
 
 # local-chain deployments (BSC testnet addresses are committed)
 deployments/localhost.json
+
+# web app
+web/next-env.d.ts
+web/test-results/
+web/playwright-report/
+*.tsbuildinfo
