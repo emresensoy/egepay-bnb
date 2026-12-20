@@ -1,21 +1,23 @@
 {
   "chainId": 97,
   "deployer": "0x888d6ec726c604897f219c07f1e3375d3aad4f71",
-  "deployedAt": "2026-12-20T12:39:50.605Z",
-  "blockNumber": 149578425,
+  "deployedAt": "2026-12-20T14:42:42.258Z",
+  "blockNumber": 149594767,
   "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
   "contracts": {
-    "MachineRegistry": "0x6e7494d418404336bc0683859d99d06ba2172518",
-    "UsageMeter": "0x5703834d605496099108a44b069891db305a2fb9",
-    "StePayBilling": "0xbeee3c8d1a39b499f327fe19afe2e0530eb5821b"
+    "MachineRegistry": "0x3ee7976f2676e0ea0a5a69d4f589522039b361c2",
+    "UsageMeter": "0xaa84dfce68900d913e4822d070e3d448723e20f9",
+    "EgePayBilling": "0xb3ae11ef9991c8d8c53c3c56c26662a8889371f6"
   },
   "constructorArgs": {
     "MachineRegistry": [],
-    "UsageMeter": ["0x6e7494d418404336bc0683859d99d06ba2172518"],
-    "StePayBilling": [
+    "UsageMeter": [
+      "0x3ee7976f2676e0ea0a5a69d4f589522039b361c2"
+    ],
+    "EgePayBilling": [
       "0xbD875FBC6048461f703691793049Da082CeF9e78",
-      "0x6e7494d418404336bc0683859d99d06ba2172518",
-      "0x5703834d605496099108a44b069891db305a2fb9"
+      "0x3ee7976f2676e0ea0a5a69d4f589522039b361c2",
+      "0xaa84dfce68900d913e4822d070e3d448723e20f9"
     ]
   }
 }

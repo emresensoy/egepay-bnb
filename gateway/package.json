@@ -1,7 +1,7 @@
 {
-  "name": "@stepay-bnb/gateway",
+  "name": "@egepay-bnb/gateway",
   "version": "0.0.0",
-  "description": "StePay-BNB gateway simulator: encrypts machine usage and reports it on-chain",
+  "description": "EgePay-BNB gateway simulator: encrypts machine usage and reports it on-chain",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -9,7 +9,7 @@
     "node": ">=22.23.4"
   },
   "bin": {
-    "stepay-gateway": "src/cli.ts"
+    "egepay-gateway": "src/cli.ts"
   },
   "scripts": {
     "gateway": "node src/cli.ts",

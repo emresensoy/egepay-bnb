@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-// Runs against a local Hardhat node with StePay deployed (see e2e/flow.spec.ts). The app is built after the
+// Runs against a local Hardhat node with EgePay deployed (see e2e/flow.spec.ts). The app is built after the
 // deploy, because the build embeds deployments/localhost.json.
 export default defineConfig({
   testDir: 'e2e',

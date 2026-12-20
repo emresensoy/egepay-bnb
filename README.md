@@ -1,12 +1,12 @@
-# StePay-BNB: Confidential EV Charging Payments
+# EgePay-BNB: Confidential EV Charging Payments
 
-StePay-BNB lets drivers pay for EV charging on-chain without publishing how much anyone charged, what they paid,
+EgePay-BNB lets drivers pay for EV charging on-chain without publishing how much anyone charged, what they paid,
 or what the operator earns. It runs on BNB Smart Chain testnet. [Zama FHEVM](https://docs.zama.org/protocol)
 bills encrypted energy at an encrypted tariff, and payments settle in the confidential token cUSDCMock (ERC-7984).
 
 Entry for the BNB Privacy Hackathon (HackQuest), Zama track "Confidential Onchain Finance".
 
-- **Live demo:** https://www.egerobotics.com/stepay/ (BNB Smart Chain testnet, any injected wallet such as MetaMask)
+- **Live demo:** https://www.egerobotics.com/egepay/ (BNB Smart Chain testnet, any injected wallet such as MetaMask)
 - **Contracts:** deployed and verified on BSC testnet ([addresses](#deployed-contracts))
 - **Pitch video script:** [docs/pitch-video.md](docs/pitch-video.md)
 - **Hackathon submission text:** [docs/submission.md](docs/submission.md)
@@ -24,7 +24,7 @@ their whole business:
 
 Competitors could read all of it, so these payments stay in closed roaming platforms and monthly invoices.
 
-## What StePay does
+## What EgePay does
 
 - **Encrypted tariff:** the charge-point owner sets the tariff, encrypted in the browser.
 - **Encrypted readings:** the charger's gateway reports each meter reading encrypted.
@@ -53,7 +53,7 @@ flowchart LR
     subgraph BSC["BNB Smart Chain testnet"]
         R["MachineRegistry: charge points, encrypted tariff, drivers, auditor"]
         U["UsageMeter: encrypted session and lifetime energy"]
-        B["StePayBilling: encrypted escrow, cost, debt, income"]
+        B["EgePayBilling: encrypted escrow, cost, debt, income"]
         T["cUSDCMock (ERC-7984)"]
     end
     Z["Zama relayer, coprocessors, KMS"]
@@ -73,7 +73,7 @@ A charging session runs in these steps:
 
 1. The owner registers a charge point with a gateway address and an encrypted tariff, in token base units per Wh.
    Then the owner approves drivers.
-2. The driver wraps USDC into cUSDCMock and makes `StePayBilling` an operator. Then the driver deposits an
+2. The driver wraps USDC into cUSDCMock and makes `EgePayBilling` an operator. Then the driver deposits an
    encrypted amount into escrow.
 3. The driver starts a session. Billing snapshots the tariff handle and opens the meter.
 4. The gateway encrypts each meter reading for `UsageMeter` and reports it. The meter adds the reading to the
@@ -85,7 +85,7 @@ A charging session runs in these steps:
 
 | Path           | Contents                                                                                        |
 | -------------- | ----------------------------------------------------------------------------------------------- |
-| `contracts/`   | `MachineRegistry`, `UsageMeter`, `StePayBilling` and tests (Hardhat 3, `@fhevm/solidity` 0.14)  |
+| `contracts/`   | `MachineRegistry`, `UsageMeter`, `EgePayBilling` and tests (Hardhat 3, `@fhevm/solidity` 0.14)  |
 | `gateway/`     | Gateway CLI: encrypts energy readings and reports them ([README](gateway/README.md))            |
 | `web/`         | Owner, driver and auditor app (Next.js, wagmi, `@zama-fhe/react-sdk`) ([README](web/README.md)) |
 | `deployments/` | Deployed addresses per network                                                                  |
@@ -98,11 +98,11 @@ The contracts grant decryption access with `FHE.allow`. This table shows what is
 | Encrypted value                   | Owner | Driver   | Auditor | Gateway | Held by                       |
 | --------------------------------- | ----- | -------- | ------- | ------- | ----------------------------- |
 | Tariff (base units per Wh)        | yes   | approved | yes     | no      | `MachineRegistry`             |
-| Energy of a session               | yes   | own      | yes     | no      | `UsageMeter`, `StePayBilling` |
-| Cost and unpaid debt of a session | yes   | own      | yes     | no      | `StePayBilling`               |
+| Energy of a session               | yes   | own      | yes     | no      | `UsageMeter`, `EgePayBilling` |
+| Cost and unpaid debt of a session | yes   | own      | yes     | no      | `EgePayBilling`               |
 | Lifetime energy of a charge point | yes   | no       | yes     | no      | `UsageMeter`                  |
-| Income of a charge point          | yes   | no       | yes     | no      | `StePayBilling`               |
-| Escrow balance                    | no    | own      | no      | no      | `StePayBilling`               |
+| Income of a charge point          | yes   | no       | yes     | no      | `EgePayBilling`               |
+| Escrow balance                    | no    | own      | no      | no      | `EgePayBilling`               |
 | cUSD token balance                | own   | own      | own     | own     | cUSDCMock                     |
 
 What stays public on-chain:
@@ -133,10 +133,10 @@ How the model holds up:
 
 ### Live demo (BSC testnet)
 
-1. Open https://www.egerobotics.com/stepay/ and connect a wallet on BNB Smart Chain testnet (chain 97). Get gas from
+1. Open https://www.egerobotics.com/egepay/ and connect a wallet on BNB Smart Chain testnet (chain 97). Get gas from
    a tBNB faucet.
 2. **Owner tab:** register a charge point with a label and a tariff such as 0.30 cUSD/kWh. The gateway field is
-   prefilled with the StePay demo gateway, a service on our server. On the charge point's card, approve a driver
+   prefilled with the EgePay demo gateway, a service on our server. On the charge point's card, approve a driver
    address. It can be your own address.
 3. **Driver tab:** click "Mint and wrap 100 test USDC", deposit to escrow, then click "Start charging".
 4. Wait. The demo gateway picks up the session and reports an encrypted reading every 20 seconds. Each reading is
@@ -188,9 +188,9 @@ The network is BNB Smart Chain testnet, chain ID 97. The contracts get Zama's pr
 
 | Contract         | Address                                                                                                                             |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| MachineRegistry  | [`0x6e7494d418404336bc0683859d99d06ba2172518`](https://testnet.bscscan.com/address/0x6e7494d418404336bc0683859d99d06ba2172518#code) |
-| UsageMeter       | [`0x5703834d605496099108a44b069891db305a2fb9`](https://testnet.bscscan.com/address/0x5703834d605496099108a44b069891db305a2fb9#code) |
-| StePayBilling    | [`0xbeee3c8d1a39b499f327fe19afe2e0530eb5821b`](https://testnet.bscscan.com/address/0xbeee3c8d1a39b499f327fe19afe2e0530eb5821b#code) |
+| MachineRegistry  | [`0x3ee7976f2676e0ea0a5a69d4f589522039b361c2`](https://testnet.bscscan.com/address/0x3ee7976f2676e0ea0a5a69d4f589522039b361c2#code) |
+| UsageMeter       | [`0xaa84dfce68900d913e4822d070e3d448723e20f9`](https://testnet.bscscan.com/address/0xaa84dfce68900d913e4822d070e3d448723e20f9#code) |
+| EgePayBilling    | [`0xb3ae11ef9991c8d8c53c3c56c26662a8889371f6`](https://testnet.bscscan.com/address/0xb3ae11ef9991c8d8c53c3c56c26662a8889371f6#code) |
 | cUSDCMock (Zama) | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78)      |
 
 Gas measured on BSC testnet on 2026-12-20 by `npm run e2e:testnet`:

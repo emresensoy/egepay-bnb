@@ -1,6 +1,6 @@
-# StePay gateway simulator
+# EgePay gateway simulator
 
-The gateway is the charge point's side of StePay. It meters delivered energy in Wh and encrypts each reading for
+The gateway is the charge point's side of EgePay. It meters delivered energy in Wh and encrypts each reading for
 the `UsageMeter` contract. It then reports the encrypted handle and its input proof from its own key. Plaintext
 readings never leave the process. The gateway also cannot read usage back: the meter grants the session total only
 to the charge point's owner, the driver or fleet, and the auditor.
@@ -17,7 +17,7 @@ npm run gateway -w gateway -- run 1 --interval 30      # report every 30 s from 
 some-device-bridge | npm run gateway -w gateway -- run 1 --source stdin
 ```
 
-`--network localhost|bscTestnet` selects the chain; the default is `$STEPAY_NETWORK`, or `localhost` if that is
+`--network localhost|bscTestnet` selects the chain; the default is `$EGEPAY_NETWORK`, or `localhost` if that is
 unset. Contract addresses come from `deployments/<network>.json`, which the contracts deploy script writes. The key
 is `GATEWAY_PRIVATE_KEY` in the repository's `.env`. `npm run gateway -w gateway -- --help` lists every option.
 
@@ -113,7 +113,7 @@ npm run gateway -w gateway -- serve --network bscTestnet
 
 On every tick (default 20 s), the service does the following:
 
-1. It scans `StePayBilling` for new sessions. It picks up each open session whose charge point names this gateway.
+1. It scans `EgePayBilling` for new sessions. It picks up each open session whose charge point names this gateway.
 2. For each such session, it reports a simulated EV charge (11 kW, sped up 30×). The battery size and state of
    charge vary per session.
 3. When the driver or the owner stops a session, it stops metering that session.
@@ -126,12 +126,12 @@ Limits that keep visitors from draining the gateway's gas:
 
 A report costs about 600k gas, so a 10-minute demo session costs under 0.002 tBNB.
 
-On the demo server the service runs as a systemd unit, [`deploy/stepay-gateway.service`](deploy/stepay-gateway.service):
+On the demo server the service runs as a systemd unit, [`deploy/egepay-gateway.service`](deploy/egepay-gateway.service):
 
 ```bash
-cp gateway/deploy/stepay-gateway.service /etc/systemd/system/
-systemctl enable --now stepay-gateway
-journalctl -u stepay-gateway -f
+cp gateway/deploy/egepay-gateway.service /etc/systemd/system/
+systemctl enable --now egepay-gateway
+journalctl -u egepay-gateway -f
 ```
 
 The web app prefills this gateway's address in the register form (`demoGateway` in `web/src/lib/networks.ts`).

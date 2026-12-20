@@ -19,9 +19,9 @@ import { bscTestnet } from 'viem/chains';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const OUT = `${ROOT}media/recordings`;
-const SITE = process.env.STEPAY_SITE ?? 'https://www.egerobotics.com/stepay/';
+const SITE = process.env.EGEPAY_SITE ?? 'https://www.egerobotics.com/egepay/';
 const RPC = 'https://bsc-testnet.bnbchain.org';
-const LABEL = process.env.STEPAY_LABEL ?? 'Depot Izmir · 22 kW AC';
+const LABEL = process.env.EGEPAY_LABEL ?? 'Depot Izmir · 22 kW AC';
 const VIEW = { width: 1920, height: 1080 };
 const VIDEO = { width: 1920, height: 1080 };
 
@@ -388,7 +388,7 @@ const mermaid = `flowchart LR
     subgraph Chain["BNB Smart Chain"]
         R["MachineRegistry<br/>encrypted tariff"]
         U["UsageMeter<br/>encrypted energy"]
-        B["StePayBilling<br/>cost = tariff × energy"]
+        B["EgePayBilling<br/>cost = tariff × energy"]
         T["cUSDCMock<br/>ERC-7984"]
     end
     Z["Zama FHE<br/>coprocessors + KMS"]
@@ -418,7 +418,7 @@ const since = new Date(sessionStarted.getTime() - 60_000).toISOString().replace(
 const until = new Date(sessionStopped.getTime() + 60_000).toISOString().replace('T', ' ').slice(0, 19);
 const journal = execFileSync(
   'journalctl',
-  ['-u', 'stepay-gateway', '--no-pager', '-o', 'cat', '--utc', '--since', since, '--until', until],
+  ['-u', 'egepay-gateway', '--no-pager', '-o', 'cat', '--utc', '--since', since, '--until', until],
   { encoding: 'utf8' },
 )
   .split('\n')
@@ -429,14 +429,14 @@ const terminal = await browser.newContext({ viewport: VIDEO, recordVideo: { dir:
 const tp = await terminal.newPage();
 await tp.setContent(`<!doctype html><html><body style="margin:0;background:#101418;color:#d8dee9;
   font:26px/1.5 'DejaVu Sans Mono',monospace;padding:60px 70px;box-sizing:border-box;height:100vh">
-  <div style="color:#8fbcbb;margin-bottom:28px">stepay-demo-gateway · BNB Smart Chain testnet</div><div id="t"></div></body></html>`);
+  <div style="color:#8fbcbb;margin-bottom:28px">egepay-demo-gateway · BNB Smart Chain testnet</div><div id="t"></div></body></html>`);
 const show = (html) =>
   tp.evaluate((h) => {
     document.getElementById('t').insertAdjacentHTML('beforeend', h);
   }, html);
 await tp.waitForTimeout(800);
 await show('<span style="color:#a3be8c">$</span> ');
-for (const ch of 'journalctl -u stepay-gateway -f') {
+for (const ch of 'journalctl -u egepay-gateway -f') {
   await show(ch);
   await tp.waitForTimeout(45);
 }

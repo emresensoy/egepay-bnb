@@ -1,8 +1,8 @@
-# StePay demo gateway on BSC testnet: meters a simulated charge for every open session on a charge point that
+# EgePay demo gateway on BSC testnet: meters a simulated charge for every open session on a charge point that
 # names this gateway (see gateway/README.md, "Demo gateway service").
-# Install: cp gateway/deploy/stepay-gateway.service /etc/systemd/system/ && systemctl enable --now stepay-gateway
+# Install: cp gateway/deploy/egepay-gateway.service /etc/systemd/system/ && systemctl enable --now egepay-gateway
 [Unit]
-Description=StePay demo gateway (BSC testnet)
+Description=EgePay demo gateway (BSC testnet)
 After=network-online.target
 Wants=network-online.target
 

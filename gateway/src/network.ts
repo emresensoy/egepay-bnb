@@ -72,7 +72,7 @@ export const NETWORK_NAMES = Object.keys(NETWORKS) as NetworkName[];
 export interface Deployment {
   chainId: number;
   token: Address;
-  contracts: { MachineRegistry: Address; UsageMeter: Address; StePayBilling: Address };
+  contracts: { MachineRegistry: Address; UsageMeter: Address; EgePayBilling: Address };
 }
 
 export interface GatewayContext {

@@ -5,7 +5,7 @@ import { useConnect, useConnection, useConnectors, useDisconnect, useSwitchChain
 
 import { shortAddress } from '@/lib/format';
 import { NETWORKS, networkFor } from '@/lib/networks';
-import { StePayProvider, useStePay } from '@/lib/stepay';
+import { EgePayProvider, useEgePay } from '@/lib/egepay';
 
 import { AuditorView } from './AuditorView';
 import { ConfidentialityPanel } from './ConfidentialityPanel';
@@ -29,7 +29,7 @@ export function App() {
   return (
     <div className="page">
       <Header />
-      <StePayProvider fallback={<Gate />}>
+      <EgePayProvider fallback={<Gate />}>
         <nav className="tabs">
           {ROLES.map((r) => (
             <button key={r.key} className={r.key === role ? 'active' : undefined} onClick={() => setRole(r.key)}>
@@ -39,13 +39,13 @@ export function App() {
         </nav>
         <p className="blurb">{ROLES.find((r) => r.key === role)?.blurb}</p>
         <Workspace role={role} />
-      </StePayProvider>
+      </EgePayProvider>
     </div>
   );
 }
 
 function Workspace({ role }: { role: Role }) {
-  const { network, unlocked, unlock, unlocking } = useStePay();
+  const { network, unlocked, unlock, unlocking } = useEgePay();
   return (
     <div className="workspace">
       <main>
@@ -78,7 +78,7 @@ function Header() {
   return (
     <header className="header">
       <div>
-        <h1>StePay</h1>
+        <h1>EgePay</h1>
         <p className="tagline">Confidential EV charging payments on BNB Chain, powered by Zama FHE</p>
       </div>
       <div className="account">
@@ -100,7 +100,7 @@ function Header() {
   );
 }
 
-/** Shown until a wallet is connected to a network with a StePay deployment. */
+/** Shown until a wallet is connected to a network with a EgePay deployment. */
 function Gate() {
   const { isConnected, chainId } = useConnection();
   const { mutate: switchChain } = useSwitchChain();
@@ -120,8 +120,8 @@ function Gate() {
   const current = networkFor(chainId);
   return (
     <div className="panel">
-      <h2>{current ? `StePay is not deployed on ${current.chain.name} yet` : 'Unsupported network'}</h2>
-      <p>Switch to a network with a StePay deployment:</p>
+      <h2>{current ? `EgePay is not deployed on ${current.chain.name} yet` : 'Unsupported network'}</h2>
+      <p>Switch to a network with a EgePay deployment:</p>
       <div className="row">
         {NETWORKS.filter((network) => network.deployment).map((network) => (
           <button key={network.chain.id} onClick={() => switchChain({ chainId: network.chain.id })}>

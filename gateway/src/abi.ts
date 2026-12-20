@@ -1,4 +1,4 @@
-// The slice of the StePay contracts the gateway touches. Kept in step with contracts/contracts/*.sol;
+// The slice of the EgePay contracts the gateway touches. Kept in step with contracts/contracts/*.sol;
 // the local end-to-end run (gateway/e2e/local.ts) fails if a signature drifts.
 import { parseAbi } from 'viem';
 
@@ -15,7 +15,7 @@ export const machineRegistryAbi = parseAbi([
   'function machine(uint256 machineId) view returns (address owner, address gateway, address auditor, bool active, string metadataURI)',
 ]);
 
-export const stePayBillingAbi = parseAbi([
+export const egePayBillingAbi = parseAbi([
   'function sessionCount() view returns (uint256)',
   'function sessionInfo(uint256 sessionId) view returns (uint256 machineId, address renter, uint64 startedAt, uint64 endedAt, bool open)',
 ]);

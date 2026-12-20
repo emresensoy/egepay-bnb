@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds the static export and copies it to /var/www/stepay, which nginx serves at /stepay/.
+# Builds the static export and copies it to /var/www/egepay, which nginx serves at /egepay/.
 # Run from the repository root on the web server: web/deploy/publish.sh
 set -euo pipefail
 
-target=/var/www/stepay
+target=/var/www/egepay
 cd "$(dirname "$0")/../.."
 
 npm run build:static -w web

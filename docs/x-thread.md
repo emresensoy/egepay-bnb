@@ -7,7 +7,7 @@ link. Each post is under 280 characters; X counts every URL as 23. Paragraphs ar
 
 EV fleets pay for charging every day. Put those payments on a public chain and you publish their routes, energy use and the tariffs they negotiated.
 
-We built StePay: EV charging payments on @BNBCHAIN where the numbers stay encrypted, powered by @zama FHE. 🧵
+We built EgePay: EV charging payments on @BNBCHAIN where the numbers stay encrypted, powered by @zama FHE. 🧵
 
 **2/8**
 
@@ -17,7 +17,7 @@ That is why this market still runs on closed roaming platforms and monthly invoi
 
 **3/8**
 
-How StePay works:
+How EgePay works:
 • the owner sets the tariff, encrypted in the browser
 • the charger's gateway reports each meter reading encrypted
 • FHE computes cost = tariff × energy on ciphertexts
@@ -41,7 +41,7 @@ Each party decrypts only its own values with one free signature:
 
 It runs end to end on BNB Smart Chain testnet, with verified contracts and Zama's relayer: register → wrap USDC → encrypted deposit → encrypted meter reports → stop and pay → per-role decryption.
 
-Try it: https://www.egerobotics.com/stepay/
+Try it: https://www.egerobotics.com/egepay/
 
 **7/8**
 
@@ -53,7 +53,7 @@ Next: meter readings signed in a secure element, per-fleet tariffs, encrypted pr
 
 Built for the BNB Privacy Hackathon, Zama track "Confidential Onchain Finance".
 
-Code: https://github.com/emresensoy/stepay-bnb Demo video: <video>
+Code: https://github.com/emresensoy/egepay-bnb Demo video: <video>
 
 Thanks @BNBCHAIN and @zama for the tooling. Feedback welcome.
 
@@ -66,7 +66,7 @@ more", so the opening paragraph carries the whole pitch. Attach the video to thi
 
 EV fleets pay for charging every day. On a public chain, those payments would publish their routes, energy use and tariffs.
 
-StePay keeps them encrypted: EV charging payments on @BNBCHAIN, powered by @zama FHE. Live on BSC testnet 👇
+EgePay keeps them encrypted: EV charging payments on @BNBCHAIN, powered by @zama FHE. Live on BSC testnet 👇
 
 The problem
 
@@ -102,7 +102,7 @@ Next
 
 Meter readings signed in a secure element, per-fleet tariffs, an encrypted pre-authorisation hold, and a real confidential stablecoin on mainnet.
 
-Try it: https://www.egerobotics.com/stepay/
-Code: https://github.com/emresensoy/stepay-bnb
+Try it: https://www.egerobotics.com/egepay/
+Code: https://github.com/emresensoy/egepay-bnb
 
 Built for the BNB Privacy Hackathon, Zama track "Confidential Onchain Finance". Feedback welcome.

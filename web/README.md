@@ -1,4 +1,4 @@
-# StePay web app
+# EgePay web app
 
 Next.js 16, wagmi 3 and `@zama-fhe/react-sdk`, with one tab per role:
 
@@ -18,7 +18,7 @@ Every tab shows the same panel: which values are encrypted and who can decrypt t
 highlighted.
 
 Encrypted values stay hidden until the user signs a decryption permit. The permit costs no gas and covers the three
-StePay contracts and the token. After that, each value shows its cleartext, or "not shared with you" when the
+EgePay contracts and the token. After that, each value shows its cleartext, or "not shared with you" when the
 contract never granted this account access.
 
 ## Run locally
@@ -54,14 +54,14 @@ To use an already installed Chromium build, set `PLAYWRIGHT_CHROMIUM_PATH`.
 
 ## Publish
 
-The public demo is a static export served by nginx at https://www.egerobotics.com/stepay/. On the web server, run
+The public demo is a static export served by nginx at https://www.egerobotics.com/egepay/. On the web server, run
 this from the repository root:
 
 ```bash
-web/deploy/publish.sh   # build:static (base path /stepay, BSC testnet only) and rsync to /var/www/stepay
+web/deploy/publish.sh   # build:static (base path /egepay, BSC testnet only) and rsync to /var/www/egepay
 ```
 
-`deploy/nginx-stepay.conf` is installed as `/etc/nginx/snippets/stepay.conf` and included from the
+`deploy/nginx-egepay.conf` is installed as `/etc/nginx/snippets/egepay.conf` and included from the
 `www.egerobotics.com` server block. It also sets the security headers that `next start` sets in development.
 The public testnet relayer needs no API key, so the app talks to it directly and needs no server routes or
 environment variables. `NEXT_PUBLIC_BSC_TESTNET_RPC_URL` optionally replaces the BSC testnet RPC.

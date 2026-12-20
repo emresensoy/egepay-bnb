@@ -4,10 +4,10 @@ import type { ReactNode } from 'react';
 import type { Hex } from 'viem';
 import { useReadContracts } from 'wagmi';
 
-import { stePayBillingAbi, usageMeterAbi } from '@/lib/abi';
+import { egePayBillingAbi, usageMeterAbi } from '@/lib/abi';
 import { REFRESH_MS, type Session } from '@/lib/data';
 import { formatCusd, formatEnergy, formatTime, shortAddress } from '@/lib/format';
-import { useStePay } from '@/lib/stepay';
+import { useEgePay } from '@/lib/egepay';
 
 import { Encrypted } from './Encrypted';
 
@@ -60,11 +60,11 @@ function SessionRow({
   label?: string;
   actions?: (session: Session, outstanding: Hex | undefined) => ReactNode;
 }) {
-  const { deployment } = useStePay();
-  const { UsageMeter, StePayBilling } = deployment.contracts;
+  const { deployment } = useEgePay();
+  const { UsageMeter, EgePayBilling } = deployment.contracts;
   const { data } = useReadContracts({
     contracts: [
-      { address: StePayBilling, abi: stePayBillingAbi, functionName: 'sessionAmounts', args: [session.id] },
+      { address: EgePayBilling, abi: egePayBillingAbi, functionName: 'sessionAmounts', args: [session.id] },
       { address: UsageMeter, abi: usageMeterAbi, functionName: 'sessionUsage', args: [session.chargePointId] },
     ],
     query: { refetchInterval: session.open ? REFRESH_MS : false },
@@ -85,21 +85,21 @@ function SessionRow({
             <Encrypted handle={live?.result} contract={UsageMeter} format={formatEnergy} /> <small>live</small>
           </>
         ) : (
-          <Encrypted handle={usage} contract={StePayBilling} format={formatEnergy} />
+          <Encrypted handle={usage} contract={EgePayBilling} format={formatEnergy} />
         )}
       </td>
       <td>
         {session.open ? (
           <span className="muted">at stop</span>
         ) : (
-          <Encrypted handle={cost} contract={StePayBilling} format={formatCusd} />
+          <Encrypted handle={cost} contract={EgePayBilling} format={formatCusd} />
         )}
       </td>
       <td>
         {session.open ? (
           <span className="muted">—</span>
         ) : (
-          <Encrypted handle={outstanding} contract={StePayBilling} format={formatCusd} />
+          <Encrypted handle={outstanding} contract={EgePayBilling} format={formatCusd} />
         )}
       </td>
       {actions && <td className="actions">{actions(session, outstanding)}</td>}

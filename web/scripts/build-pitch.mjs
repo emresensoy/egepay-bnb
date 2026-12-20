@@ -3,7 +3,7 @@
 //
 //   node web/scripts/build-pitch.mjs
 //
-// Output (git-ignored): media/stepay-pitch.mp4 and media/stepay-pitch.srt.
+// Output (git-ignored): media/egepay-pitch.mp4 and media/egepay-pitch.srt.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -169,7 +169,7 @@ const MERMAID = `flowchart LR
     subgraph Chain["BNB Smart Chain"]
         R["MachineRegistry<br/>encrypted tariff"]
         U["UsageMeter<br/>encrypted energy"]
-        B["StePayBilling<br/>cost = tariff × energy"]
+        B["EgePayBilling<br/>cost = tariff × energy"]
         T["cUSDCMock<br/>ERC-7984"]
     end
     Z["Zama FHE<br/>coprocessors + KMS"]
@@ -219,15 +219,15 @@ const chain = `<!doctype html><html><head><style>${BASE_CSS}
   .banner span{color:#f0b90b}
   </style></head><body>
   <h1>What the chain sees</h1><div class="sub">Raw transaction data from BNB Smart Chain testnet RPC, decoded</div>
-  <div class="card in" style="animation-delay:.3s"><h2>UsageMeter.reportUsage · tx 0xbc4eb330…8bb1dda2</h2>
-    <div class="row"><span class="k">machineId</span><span class="v pub mono">2 (public)</span></div>
-    <div class="row"><span class="k">encryptedUnits</span><span class="v handle mono">0xf3cfe122917e3dd3849e383a255cf07ec7c73355d30000000000000000610500</span></div>
-    <div class="row"><span class="k">inputProof</span><span class="v handle mono">0x0103f3cfe122917e3dd3849e383a255cf07e… (zero-knowledge proof)</span></div>
+  <div class="card in" style="animation-delay:.3s"><h2>UsageMeter.reportUsage · tx 0x289757a6…0c7d213d</h2>
+    <div class="row"><span class="k">machineId</span><span class="v pub mono">1 (public)</span></div>
+    <div class="row"><span class="k">encryptedUnits</span><span class="v handle mono">0x7176e9ed7dc7eacd04f393c2aab82c840c02e2c0700000000000000000610500</span></div>
+    <div class="row"><span class="k">inputProof</span><span class="v handle mono">0x01037176e9ed7dc7eacd04f393c2aab82c840c… (zero-knowledge proof)</span></div>
     <div class="row"><span class="k">events</span><span class="v">15 · ciphertext handles only</span></div></div>
-  <div class="card in" style="animation-delay:2.2s"><h2>StePayBilling.stopSession · tx 0x87adfac8…d67889b6</h2>
-    <div class="row"><span class="k">sessionId</span><span class="v pub mono">2 (public)</span></div>
-    <div class="row"><span class="k">events</span><span class="v">43 · FHE multiply, compare, select, transfer on handles</span></div>
-    <div class="row"><span class="k">example handle</span><span class="v handle mono">0x67d03899e9b67780dffbfad4d357b00767e583fd5eff00000000000000610500</span></div></div>
+  <div class="card in" style="animation-delay:2.2s"><h2>EgePayBilling.stopSession · tx 0x6f8b8191…27045867</h2>
+    <div class="row"><span class="k">sessionId</span><span class="v pub mono">1 (public)</span></div>
+    <div class="row"><span class="k">events</span><span class="v">42 · FHE multiply, compare, select, transfer on handles</span></div>
+    <div class="row"><span class="k">example handle</span><span class="v handle mono">0xfa90acfa6b47ad80e1c93c1bb3d98b05ccd4aede0cff00000000000000610500</span></div></div>
   <div class="banner" style="animation-delay:5.2s">No kWh · No price · No amount — <span>only ciphertexts</span></div>
   ${ready}</body></html>`;
 
@@ -238,12 +238,12 @@ const closing = `<!doctype html><html><head><style>${BASE_CSS}
   .links{font-size:34px;line-height:1.9} .links b{color:#f0b90b;font-weight:normal;display:inline-block;width:260px;text-align:right;margin-right:24px}
   .credits{position:absolute;bottom:46px;left:0;right:0;font-size:20px;color:#8a94a3;line-height:1.6}
   </style></head><body>
-  <div class="logo in" style="animation-delay:.2s">Ste<span>Pay</span></div>
+  <div class="logo in" style="animation-delay:.2s">Ege<span>Pay</span></div>
   <div class="tag in" style="animation-delay:.8s">Confidential EV charging payments on BNB Chain, powered by Zama FHE</div>
   <div class="links">
-    <div class="in" style="animation-delay:1.8s"><b>Live demo</b>www.egerobotics.com/stepay</div>
-    <div class="in" style="animation-delay:2.4s"><b>Code</b>github.com/emresensoy/stepay-bnb</div>
-    <div class="in" style="animation-delay:3.0s"><b>Contracts</b>verified on BSC testnet · StePayBilling 0xbeee…821b</div>
+    <div class="in" style="animation-delay:1.8s"><b>Live demo</b>www.egerobotics.com/egepay</div>
+    <div class="in" style="animation-delay:2.4s"><b>Code</b>github.com/emresensoy/egepay-bnb</div>
+    <div class="in" style="animation-delay:3.0s"><b>Contracts</b>verified on BSC testnet · EgePayBilling 0xb3ae…71f6</div>
     <div class="in" style="animation-delay:3.6s"><b>Hackathon</b>BNB Privacy Hackathon · Zama track</div>
   </div>
   <div class="credits in" style="animation-delay:4.4s">Music: “Inspired” Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0<br>
@@ -433,7 +433,7 @@ ffmpeg([
   audio,
 ]);
 
-const final = `${MEDIA}/stepay-pitch.mp4`;
+const final = `${MEDIA}/egepay-pitch.mp4`;
 ffmpeg([
   '-i',
   silent,
@@ -465,9 +465,10 @@ const display = (text) =>
     .replace(/F H E/g, 'FHE')
     .replace(/B N B/g, 'BNB')
     .replace(/E R C seventy-nine eighty-four/g, 'ERC-7984')
-    .replace(/kilowatt hours/g, 'kWh');
+    .replace(/kilowatt hours/g, 'kWh')
+    .replace(/Eggeh Pay/g, 'EgePay');
 writeFileSync(
-  `${MEDIA}/stepay-pitch.srt`,
+  `${MEDIA}/egepay-pitch.srt`,
   SEGMENTS.map(
     ({ id, start, voiceAt, voice }, i) =>
       `${i + 1}\n${stamp(start + voiceAt)} --> ${stamp(start + voiceAt + voice)}\n${display(narration[id])}\n`,

@@ -4,7 +4,7 @@ import { useDecryptValues } from '@zama-fhe/react-sdk';
 import { isEncryptedValueZero, NotEntitledError } from '@zama-fhe/sdk';
 import type { Address, Hex } from 'viem';
 
-import { useStePay } from '@/lib/stepay';
+import { useEgePay } from '@/lib/egepay';
 
 /**
  * Shows an encrypted on-chain value: locked until the user signs a decryption permit, then the cleartext if the
@@ -20,7 +20,7 @@ export function Encrypted({
   contract: Address;
   format: (value: bigint) => string;
 }) {
-  const { unlocked } = useStePay();
+  const { unlocked } = useEgePay();
   // A zero handle is a value the contract never set, which FHE operations treat as 0.
   const zero = handle !== undefined && isEncryptedValueZero(handle);
   const enabled = unlocked && handle !== undefined && !zero;

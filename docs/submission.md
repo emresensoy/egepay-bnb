@@ -6,7 +6,7 @@ items marked `TODO`.
 
 ## Project name
 
-StePay-BNB
+EgePay-BNB
 
 ## Track
 
@@ -21,13 +21,13 @@ Zama FHE.
 
 | Item                | Link                                                                                |
 | ------------------- | ----------------------------------------------------------------------------------- |
-| Live demo (app)     | https://www.egerobotics.com/stepay/                                                 |
-| Code                | https://github.com/emresensoy/stepay-bnb                                            |
+| Live demo (app)     | https://www.egerobotics.com/egepay/                                                 |
+| Code                | https://github.com/emresensoy/egepay-bnb                                            |
 | Video pitch         | `TODO: video link`                                                                  |
 | Social introduction | `TODO: X post link`                                                                 |
-| StePayBilling       | https://testnet.bscscan.com/address/0xbeee3c8d1a39b499f327fe19afe2e0530eb5821b#code |
-| UsageMeter          | https://testnet.bscscan.com/address/0x5703834d605496099108a44b069891db305a2fb9#code |
-| MachineRegistry     | https://testnet.bscscan.com/address/0x6e7494d418404336bc0683859d99d06ba2172518#code |
+| EgePayBilling       | https://testnet.bscscan.com/address/0xb3ae11ef9991c8d8c53c3c56c26662a8889371f6#code |
+| UsageMeter          | https://testnet.bscscan.com/address/0xaa84dfce68900d913e4822d070e3d448723e20f9#code |
+| MachineRegistry     | https://testnet.bscscan.com/address/0x3ee7976f2676e0ea0a5a69d4f589522039b361c2#code |
 
 ## Description
 
@@ -46,11 +46,11 @@ Competitors could read all of it, so this market stays on closed roaming platfor
 
 ### Solution
 
-StePay keeps every amount encrypted end to end on BNB Smart Chain, using Zama FHEVM.
+EgePay keeps every amount encrypted end to end on BNB Smart Chain, using Zama FHEVM.
 
 1. The charge-point owner sets the tariff, encrypted in the browser.
 2. The charger's gateway encrypts each meter reading (Wh) and reports it on-chain.
-3. When the session stops, `StePayBilling` computes `cost = energy × tariff` on ciphertexts.
+3. When the session stops, `EgePayBilling` computes `cost = energy × tariff` on ciphertexts.
 4. The contract pays the owner from the driver's encrypted escrow in cUSDCMock, a confidential ERC-7984 token.
    - If the escrow is short, it pays 0 and records the debt. It does not revert, so nobody outside can tell a short
      balance from a paid session.
@@ -105,13 +105,13 @@ The web app has three views: owner, driver and auditor.
   auditor. It checks that each party decrypts exactly what it was granted and that the gateway is refused. Sample
   transactions from that run:
   - encrypted tariff registration:
-    [`0x5cdf…cd95`](https://testnet.bscscan.com/tx/0x5cdf5c49291f5ea5d04db843efc9f558c5278d040b7c27741e1ae7be056bcd95)
+    [`0xfaf0…b949`](https://testnet.bscscan.com/tx/0xfaf0f08e21cd37ad73c6842292e081d42dfe31a3e686788e754f4cd8857bb949)
   - encrypted deposit:
-    [`0x7405…bb6e`](https://testnet.bscscan.com/tx/0x7405dda706e6b955f2c064dc346447c08a8a5df0ca29b57547f17afa4d70bb6e)
+    [`0x3aaf…a229`](https://testnet.bscscan.com/tx/0x3aaf06ba5f972d625fae64a45049425f844bbff8ec75cc2a1b3f5cedaad7a229)
   - encrypted meter report:
-    [`0xbc4e…dda2`](https://testnet.bscscan.com/tx/0xbc4eb3303c3e8f4fe5ab62ca43276eefeaa7ddf4d509ad031c7453778bb1dda2)
+    [`0x2897…213d`](https://testnet.bscscan.com/tx/0x289757a6b70ec4e5a2b67b5c3a3a98273b93862211eab882e73982005c7d213d)
   - FHE settlement:
-    [`0x87ad…89b6`](https://testnet.bscscan.com/tx/0x87adfac8f2a2783b78d61426d1d81fa6d1d2f909bd86eea2665be19cd67889b6)
+    [`0x6f8b…5867`](https://testnet.bscscan.com/tx/0x6f8b81917d3a0115ca299e03437429211c257751ad29dc70f36546ad27045867)
 - **Measured performance.** Encryption takes about 6 s through the relayer, and each transaction about 5 s.
   `stopSession` (FHE multiply and settle) uses 1.1M gas; a whole session costs well under 0.001 tBNB.
 
@@ -137,7 +137,7 @@ The web app has three views: owner, driver and auditor.
 
 Everything was built during the hackathon (first commit 2026-12-20):
 
-- **Contracts:** `MachineRegistry`, `UsageMeter` and `StePayBilling` on `@fhevm/solidity` 0.14, with unit tests in
+- **Contracts:** `MachineRegistry`, `UsageMeter` and `EgePayBilling` on `@fhevm/solidity` 0.14, with unit tests in
   FHEVM mock mode.
 - **Gateway:**
   - A gateway CLI that encrypts meter readings, from a simulated EV charge or stdin.
@@ -164,7 +164,7 @@ Everything was built during the hackathon (first commit 2026-12-20):
 
 Emre Şensoy, founder of EGEROBOTICS (İzmir, Türkiye). He is an embedded systems and electronics engineer, with
 15+ years of building industrial hardware end to end: PCB, firmware and series production. That includes motor
-drives, EtherCAT I/O and networked machine terminals. StePay comes from that work: machines and chargers produce the
+drives, EtherCAT I/O and networked machine terminals. EgePay comes from that work: machines and chargers produce the
 usage data, and the payment rail should not leak it.
 
 `TODO: add contact (X, Telegram or email) if the form asks for one.`

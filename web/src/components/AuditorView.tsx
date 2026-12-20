@@ -2,13 +2,13 @@
 
 import { sameAddress, useChargePoints, useSessions } from '@/lib/data';
 import { shortAddress } from '@/lib/format';
-import { useStePay } from '@/lib/stepay';
+import { useEgePay } from '@/lib/egepay';
 
 import { ChargePointFacts } from './ChargePointFacts';
 import { Sessions } from './Sessions';
 
 export function AuditorView() {
-  const { account } = useStePay();
+  const { account } = useEgePay();
   const points = useChargePoints().filter((point) => sameAddress(point.auditor, account));
   const sessions = useSessions().filter((session) => points.some((point) => point.id === session.chargePointId));
   const labels = new Map(points.map((point) => [point.id, point.label]));

@@ -1,12 +1,12 @@
-# Pitch narration for TTS, one segment per line: <segment id>|<text>. Spelled for the voice (F H E, kilowatt hours).
+# Pitch narration for TTS, one segment per line: <segment id>|<text>. Spelled for the voice (Eggeh Pay, F H E, kilowatt hours).
 # Source of truth for wording: docs/pitch-video.md, narration column.
 s01|Every day, delivery fleets plug into shared charge points. Each session is a payment, and each payment is business data.
 s02|Put those payments on a public chain, and you publish it all. How much each fleet charges, where, at what tariff, and what every operator earns. Competitors can read your routes and your prices. So this market still runs on closed platforms and monthly invoices.
-s03|StePay keeps the numbers encrypted, end to end, with Zama's F H E V M on B N B Smart Chain. The tariff is encrypted. Every meter reading is encrypted. And the contract computes cost equals tariff times energy, on ciphertexts. Then it settles in a confidential E R C seventy-nine eighty-four token.
+s03|Eggeh Pay keeps the numbers encrypted, end to end, with Zama's F H E V M on B N B Smart Chain. The tariff is encrypted. Every meter reading is encrypted. And the contract computes cost equals tariff times energy, on ciphertexts. Then it settles in a confidential E R C seventy-nine eighty-four token.
 s04|The charge point owner registers a charger. The tariff is encrypted in the browser, before it leaves the page. Then the owner approves a fleet. The panel on the right always shows what is encrypted, and who can decrypt it.
 s05|The fleet deposits into escrow. The amount is encrypted too. Then the driver starts charging.
 s06|At the charger, the gateway reads the energy meter, and reports every reading encrypted. In production, a signing module sits next to the meter. The gateway can write readings, but it can never read a total, or a payment.
 s07|On chain, anyone can see that a session happened. But not a single number. No kilowatt hours. No price. No amount.
 s08|When the driver stops, the contract multiplies encrypted energy by the encrypted tariff, and pays the owner from escrow. If the escrow is short, it pays nothing and records the debt, and outsiders can't tell the difference. One free signature, and the driver sees their own numbers.
 s09|The owner sees income per charger. An auditor appointed by the owner sees the tariff, and the totals from then on. Sessions that closed before stay hidden.
-s10|StePay is live on B N B Smart Chain testnet, with verified contracts. Next come signed metering, per-fleet tariffs, and a real confidential stablecoin on mainnet. Charging payments that settle on chain, and stay private. Thanks for watching.
+s10|Eggeh Pay is live on B N B Smart Chain testnet, with verified contracts. Next come signed metering, per-fleet tariffs, and a real confidential stablecoin on mainnet. Charging payments that settle on chain, and stay private. Thanks for watching.

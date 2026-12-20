@@ -2,10 +2,10 @@
 
 import { useReadContracts } from 'wagmi';
 
-import { machineRegistryAbi, stePayBillingAbi, usageMeterAbi } from '@/lib/abi';
+import { machineRegistryAbi, egePayBillingAbi, usageMeterAbi } from '@/lib/abi';
 import { REFRESH_MS, type ChargePoint } from '@/lib/data';
 import { formatCusd, formatEnergy, formatTariff, shortAddress } from '@/lib/format';
-import { useStePay } from '@/lib/stepay';
+import { useEgePay } from '@/lib/egepay';
 
 import { Encrypted } from './Encrypted';
 
@@ -17,13 +17,13 @@ export function ChargePointFacts({
   point: ChargePoint;
   show: { lifetime?: boolean; income?: boolean };
 }) {
-  const { deployment } = useStePay();
-  const { MachineRegistry, UsageMeter, StePayBilling } = deployment.contracts;
+  const { deployment } = useEgePay();
+  const { MachineRegistry, UsageMeter, EgePayBilling } = deployment.contracts;
   const { data } = useReadContracts({
     contracts: [
       { address: MachineRegistry, abi: machineRegistryAbi, functionName: 'unitPrice', args: [point.id] },
       { address: UsageMeter, abi: usageMeterAbi, functionName: 'lifetimeUsage', args: [point.id] },
-      { address: StePayBilling, abi: stePayBillingAbi, functionName: 'incomeOf', args: [point.id] },
+      { address: EgePayBilling, abi: egePayBillingAbi, functionName: 'incomeOf', args: [point.id] },
       { address: UsageMeter, abi: usageMeterAbi, functionName: 'isOpen', args: [point.id] },
       { address: UsageMeter, abi: usageMeterAbi, functionName: 'reportCount', args: [point.id] },
     ],
@@ -48,7 +48,7 @@ export function ChargePointFacts({
         <>
           <dt>Income</dt>
           <dd>
-            <Encrypted handle={income?.result} contract={StePayBilling} format={formatCusd} />
+            <Encrypted handle={income?.result} contract={EgePayBilling} format={formatCusd} />
           </dd>
         </>
       )}

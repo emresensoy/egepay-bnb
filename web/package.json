@@ -1,7 +1,7 @@
 {
-  "name": "@stepay-bnb/web",
+  "name": "@egepay-bnb/web",
   "version": "0.0.0",
-  "description": "StePay-BNB web app: charge-point owner, driver and auditor views over encrypted state",
+  "description": "EgePay-BNB web app: charge-point owner, driver and auditor views over encrypted state",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "npm run typecheck && prettier --check .",
     "e2e": "playwright test",
-    "build:static": "STEPAY_STATIC_EXPORT=1 STEPAY_BASE_PATH=/stepay next build"
+    "build:static": "EGEPAY_STATIC_EXPORT=1 EGEPAY_BASE_PATH=/egepay next build"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

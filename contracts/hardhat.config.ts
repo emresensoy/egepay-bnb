@@ -2,7 +2,7 @@ import fhevmPlugin from '@fhevm/hardhat-plugin-v3';
 import hardhatToolboxViemPlugin from '@nomicfoundation/hardhat-toolbox-viem';
 import { configVariable, defineConfig } from 'hardhat/config';
 
-import stepayTasks from './tasks/index.js';
+import egepayTasks from './tasks/index.js';
 
 // Secrets live in the repository root .env (see .env.example), never in this file.
 try {
@@ -13,7 +13,7 @@ try {
 }
 
 export default defineConfig({
-  plugins: [hardhatToolboxViemPlugin, fhevmPlugin, stepayTasks],
+  plugins: [hardhatToolboxViemPlugin, fhevmPlugin, egepayTasks],
   solidity: {
     profiles: {
       default: {

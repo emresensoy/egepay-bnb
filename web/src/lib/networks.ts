@@ -1,4 +1,4 @@
-// The networks the app can run on, with the FHE chain settings and StePay deployment for each.
+// The networks the app can run on, with the FHE chain settings and EgePay deployment for each.
 import { bscTestnet as bscTestnetFhe, hardhat as hardhatFhe, type FheChain } from '@zama-fhe/sdk/chains';
 import type { Address, Chain } from 'viem';
 import { bscTestnet, hardhat } from 'wagmi/chains';
@@ -6,10 +6,10 @@ import { bscTestnet, hardhat } from 'wagmi/chains';
 export interface Deployment {
   chainId: number;
   token: Address;
-  contracts: { MachineRegistry: Address; UsageMeter: Address; StePayBilling: Address };
+  contracts: { MachineRegistry: Address; UsageMeter: Address; EgePayBilling: Address };
 }
 
-export interface StePayNetwork {
+export interface EgePayNetwork {
   chain: Chain;
   fheChain: FheChain;
   rpcUrl: string;
@@ -23,7 +23,7 @@ export interface StePayNetwork {
   deployment?: Deployment;
 }
 
-const deployments = JSON.parse(process.env.NEXT_PUBLIC_STEPAY_DEPLOYMENTS ?? '{}') as Record<string, Deployment>;
+const deployments = JSON.parse(process.env.NEXT_PUBLIC_EGEPAY_DEPLOYMENTS ?? '{}') as Record<string, Deployment>;
 
 // The SDK's `hardhat` preset carries the gateway values of the older local stack. These are the values of the
 // v0.14 stack that `hardhat node` deploys (@fhevm/host-contracts-cleartext 0.14.2); see gateway/src/network.ts.
@@ -36,7 +36,7 @@ const localFheChain = {
 
 const bscTestnetRpc = process.env.NEXT_PUBLIC_BSC_TESTNET_RPC_URL || bscTestnetFhe.network;
 
-const ALL_NETWORKS: readonly StePayNetwork[] = [
+const ALL_NETWORKS: readonly EgePayNetwork[] = [
   {
     chain: bscTestnet,
     fheChain: { ...bscTestnetFhe, network: bscTestnetRpc },
@@ -60,9 +60,9 @@ const ALL_NETWORKS: readonly StePayNetwork[] = [
 
 /** The public build offers BSC testnet only; the local Hardhat chain is for development. */
 export const NETWORKS = ALL_NETWORKS.filter(
-  (network) => network.transport === 'relayer' || process.env.NEXT_PUBLIC_STEPAY_LOCAL_CHAIN === '1',
+  (network) => network.transport === 'relayer' || process.env.NEXT_PUBLIC_EGEPAY_LOCAL_CHAIN === '1',
 );
 
-export function networkFor(chainId: number | undefined): StePayNetwork | undefined {
+export function networkFor(chainId: number | undefined): EgePayNetwork | undefined {
   return NETWORKS.find((network) => network.chain.id === chainId);
 }

@@ -1074,7 +1074,7 @@ export const usageMeterAbi = [
   },
 ] as const;
 
-export const stePayBillingAbi = [
+export const egePayBillingAbi = [
   {
     inputs: [
       {

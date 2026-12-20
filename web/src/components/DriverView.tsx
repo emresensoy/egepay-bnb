@@ -6,10 +6,10 @@ import { useState } from 'react';
 import { parseAbi, type Hex } from 'viem';
 import { useReadContract, useReadContracts, useWriteContract } from 'wagmi';
 
-import { confidentialTokenMockAbi, stePayBillingAbi, machineRegistryAbi } from '@/lib/abi';
+import { confidentialTokenMockAbi, egePayBillingAbi, machineRegistryAbi } from '@/lib/abi';
 import { REFRESH_MS, sameAddress, useChargePoints, useSessions, type ChargePoint } from '@/lib/data';
 import { formatCusd, parseCusd } from '@/lib/format';
-import { useAction, useEncryptUint64, useStePay } from '@/lib/stepay';
+import { useAction, useEncryptUint64, useEgePay } from '@/lib/egepay';
 
 import { ActionStatus } from './ActionStatus';
 import { ChargePointFacts } from './ChargePointFacts';
@@ -21,7 +21,7 @@ const OPERATOR_DAYS = 30;
 const usdcMockAbi = parseAbi(['function mint(address to, uint256 amount)']);
 
 export function DriverView() {
-  const { account, deployment } = useStePay();
+  const { account, deployment } = useEgePay();
   const points = useChargePoints();
   const { data: approvals } = useReadContracts({
     contracts: points.map(
@@ -67,8 +67,8 @@ export function DriverView() {
 }
 
 function Wallet() {
-  const { account, deployment, network } = useStePay();
-  const billing = deployment.contracts.StePayBilling;
+  const { account, deployment, network } = useEgePay();
+  const billing = deployment.contracts.EgePayBilling;
   const token = deployment.token;
   const encrypt = useEncryptUint64();
   const { writeContractAsync } = useWriteContract();
@@ -79,7 +79,7 @@ function Wallet() {
   const { data } = useReadContracts({
     contracts: [
       { address: token, abi: confidentialTokenMockAbi, functionName: 'confidentialBalanceOf', args: [account] },
-      { address: billing, abi: stePayBillingAbi, functionName: 'escrowOf', args: [account] },
+      { address: billing, abi: egePayBillingAbi, functionName: 'escrowOf', args: [account] },
       { address: token, abi: confidentialTokenMockAbi, functionName: 'isOperator', args: [account, billing] },
     ],
     query: { refetchInterval: REFRESH_MS },
@@ -129,7 +129,7 @@ function Wallet() {
       await send(
         writeContractAsync({
           address: billing,
-          abi: stePayBillingAbi,
+          abi: egePayBillingAbi,
           functionName: 'deposit',
           args: [encryptedAmount, proof],
         }),
@@ -142,7 +142,7 @@ function Wallet() {
       await send(
         writeContractAsync({
           address: billing,
-          abi: stePayBillingAbi,
+          abi: egePayBillingAbi,
           functionName: 'withdraw',
           args: [encryptedAmount, proof],
         }),
@@ -194,13 +194,13 @@ function Wallet() {
 }
 
 function ApprovedChargePoint({ point }: { point: ChargePoint }) {
-  const { deployment } = useStePay();
-  const billing = deployment.contracts.StePayBilling;
+  const { deployment } = useEgePay();
+  const billing = deployment.contracts.EgePayBilling;
   const { writeContractAsync } = useWriteContract();
   const { state, run, busy } = useAction();
   const { data: active } = useReadContract({
     address: billing,
-    abi: stePayBillingAbi,
+    abi: egePayBillingAbi,
     functionName: 'activeSession',
     args: [point.id],
     query: { refetchInterval: REFRESH_MS },
@@ -219,7 +219,7 @@ function ApprovedChargePoint({ point }: { point: ChargePoint }) {
             await send(
               writeContractAsync({
                 address: billing,
-                abi: stePayBillingAbi,
+                abi: egePayBillingAbi,
                 functionName: 'startSession',
                 args: [point.id],
               }),
@@ -235,8 +235,8 @@ function ApprovedChargePoint({ point }: { point: ChargePoint }) {
 }
 
 function SessionActions({ id, open, outstanding }: { id: bigint; open: boolean; outstanding: Hex | undefined }) {
-  const { deployment, unlocked } = useStePay();
-  const billing = deployment.contracts.StePayBilling;
+  const { deployment, unlocked } = useEgePay();
+  const billing = deployment.contracts.EgePayBilling;
   const { writeContractAsync } = useWriteContract();
   const { state, run, busy } = useAction();
   // Same query as the "Unpaid" cell, so this reuses its result instead of decrypting twice.
@@ -254,7 +254,7 @@ function SessionActions({ id, open, outstanding }: { id: bigint; open: boolean; 
         disabled={busy}
         onClick={() =>
           void run(open ? 'Stop and pay' : 'Retry payment', async (send) => {
-            await send(writeContractAsync({ address: billing, abi: stePayBillingAbi, functionName, args: [id] }));
+            await send(writeContractAsync({ address: billing, abi: egePayBillingAbi, functionName, args: [id] }));
           })
         }
       >

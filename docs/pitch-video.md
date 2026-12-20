@@ -1,4 +1,4 @@
-# StePay-BNB pitch video: script and shot list
+# EgePay-BNB pitch video: script and shot list
 
 Target length: 3:00. The narration below is about 330 words: about 2:20 at 145 words per minute, which leaves room for
 pauses on the key shots. Everything shown runs
@@ -37,7 +37,7 @@ Output goes to `media/recordings/` (git-ignored). All files are 1920×1080, H.26
 Record these yourself:
 
 - **BscScan, 1:55–2:10.** BscScan blocks headless browsers. Open
-  https://testnet.bscscan.com/address/0xbeee3c8d1a39b499f327fe19afe2e0530eb5821b and the UsageMeter address, then
+  https://testnet.bscscan.com/address/0xb3ae11ef9991c8d8c53c3c56c26662a8889371f6 and the UsageMeter address, then
   open a recent `stopSession` and `reportUsage` transaction. Show that the input is handles and proofs, and that
   the logs carry no amounts.
 - **MetaMask (optional).** The automated takes use an injected wallet, so no MetaMask pop-ups appear. For one
@@ -69,22 +69,22 @@ PLAYWRIGHT_CHROMIUM_PATH=<chromium> node web/scripts/build-pitch.mjs
 - **App footage.** The app segments come from the recordings with speed ramps, a "fast-forward" tag and captions.
 - **Audio.** The music ducks under the voice. The mix is normalised to −14 LUFS for YouTube and X.
 
-Output: `media/stepay-pitch.mp4` (1080p30, H.264 + AAC) and `media/stepay-pitch.srt`.
+Output: `media/egepay-pitch.mp4` (1080p30, H.264 + AAC) and `media/egepay-pitch.srt`.
 
 ## Script
 
 | Time      | Shot (picture)                                                                                                                                                                                                      | Narration (voice-over)                                                                                                                                                                                                                                                                      |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0:00–0:15 | `media/opening.mp4` (built by `docs/video/make-opening.sh` from Pexels stock): plug going in, connector close-up, car charging; title **StePay · Confidential EV charging payments on BNB Chain** fades in at 0:10. | "Every day, delivery fleets plug into shared charge points. Each session is a payment, and each payment is business data."                                                                                                                                                                  |
+| 0:00–0:15 | `media/opening.mp4` (built by `docs/video/make-opening.sh` from Pexels stock): plug going in, connector close-up, car charging; title **EgePay · Confidential EV charging payments on BNB Chain** fades in at 0:10. | "Every day, delivery fleets plug into shared charge points. Each session is a payment, and each payment is business data."                                                                                                                                                                  |
 | 0:15–0:35 | Animated BscScan-style table, mocked as a graphic: rows "Fleet A · Depot 3 · 42.7 kWh · €12.81", "Fleet B · Depot 3 · 18.2 kWh · €4.55", with a red highlight.                                                      | "Put those payments on a public chain and you publish it all: how much each fleet charges, where, at what tariff, and what every operator earns. Competitors can read your routes and your prices. So this market still runs on closed platforms and monthly invoices."                     |
-| 0:35–0:55 | `architecture.png`. Highlight in sequence: owner, then gateway, then StePayBilling, then cUSDCMock.                                                                                                                 | "StePay keeps the numbers encrypted end to end with Zama's FHEVM on BNB Smart Chain. The tariff is encrypted, every meter reading is encrypted, and the contract computes cost equals tariff times energy on ciphertexts. Then it settles in a confidential ERC-7984 token."                |
+| 0:35–0:55 | `architecture.png`. Highlight in sequence: owner, then gateway, then EgePayBilling, then cUSDCMock.                                                                                                                 | "EgePay keeps the numbers encrypted end to end with Zama's FHEVM on BNB Smart Chain. The tariff is encrypted, every meter reading is encrypted, and the contract computes cost equals tariff times energy on ciphertexts. Then it settles in a confidential ERC-7984 token."                |
 | 0:55–1:15 | `0-55_owner-register`, `0-55_owner-approve`, `0-55_owner-panel`. Zoom on the confidentiality panel.                                                                                                                 | "The charge-point owner registers a charger. The tariff is encrypted in the browser before it leaves the page. Then the owner approves a fleet. The panel on the right always shows what is encrypted and who can decrypt it."                                                              |
 | 1:15–1:35 | `1-15_driver-deposit`, `1-15_driver-start` (optionally `1-15_driver-faucet` first).                                                                                                                                 | "The fleet deposits into escrow. The amount is encrypted too. Then the driver starts charging."                                                                                                                                                                                             |
 | 1:35–1:55 | `gateway-terminal.mp4`, then `1-35_driver-charging` (sped up) as energy rises.                                                                                                                                      | "At the charger, our gateway reads the energy meter and reports every reading encrypted. In production, a signing module sits next to the meter. The gateway can write readings, but it can never read a total or a payment."                                                               |
 | 1:55–2:10 | **BscScan.** Open the `reportUsage` and `stopSession` transactions: input data is handles, and logs carry no amounts.                                                                                               | "On the explorer, anyone can see that a session happened, but not a single number: no kWh, no price, no amount."                                                                                                                                                                            |
 | 2:10–2:30 | `1-15_driver-unlock` (or your MetaMask close-up), then `2-10_driver-stop-and-pay`: cost and escrow decrypt.                                                                                                         | "When the driver stops, the contract multiplies encrypted energy by the encrypted tariff and pays the owner from escrow. If the escrow is short, it pays nothing and records the debt, and outsiders can't tell the difference. One free signature, and the driver sees their own numbers." |
 | 2:30–2:45 | `2-30_owner-income`, `2-30_owner-auditor`, `2-30_auditor-view`: tariff visible, the earlier session "not shared with you".                                                                                          | "The owner sees income per charger. An auditor appointed by the owner sees the tariff and the totals from then on. Sessions that closed before stay hidden."                                                                                                                                |
-| 2:45–3:00 | Closing card: live demo URL `egerobotics.com/stepay`, GitHub repo, verified contract addresses, logos of BNB Chain and Zama (only if the hackathon allows logo use).                                                | "StePay is live on BSC testnet with verified contracts. Next comes signed metering, per-fleet tariffs and a real confidential stablecoin on mainnet. Charging payments that settle on-chain and stay private. Thanks for watching."                                                         |
+| 2:45–3:00 | Closing card: live demo URL `egerobotics.com/egepay`, GitHub repo, verified contract addresses, logos of BNB Chain and Zama (only if the hackathon allows logo use).                                                | "EgePay is live on BSC testnet with verified contracts. Next comes signed metering, per-fleet tariffs and a real confidential stablecoin on mainnet. Charging payments that settle on-chain and stay private. Thanks for watching."                                                         |
 
 ## Notes for the edit
 
@@ -97,7 +97,7 @@ Output: `media/stepay-pitch.mp4` (1080p30, H.264 + AAC) and `media/stepay-pitch.
 - **Captions.** Burn in short captions for the key facts: "encrypted in your browser", "FHE: tariff × energy on
   ciphertexts", "only handles on-chain", "decrypted with your signature only".
 - **0:15–0:35 graphic.** The red table shows what a public chain would expose. Label it on screen as an
-  illustration, so viewers do not take it for StePay data.
+  illustration, so viewers do not take it for EgePay data.
 - **Facts not to overstate in narration.**
   - The gateway knows each individual reading. Only totals and money are hidden from it.
   - Settlement is all-or-nothing.

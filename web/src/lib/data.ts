@@ -1,11 +1,11 @@
 'use client';
 
-// Public (unencrypted) StePay state: which charge points and sessions exist and who is involved.
+// Public (unencrypted) EgePay state: which charge points and sessions exist and who is involved.
 import type { Address } from 'viem';
 import { useReadContract, useReadContracts } from 'wagmi';
 
-import { machineRegistryAbi, stePayBillingAbi } from './abi';
-import { useStePay } from './stepay';
+import { machineRegistryAbi, egePayBillingAbi } from './abi';
+import { useEgePay } from './egepay';
 
 /** Public data refreshes this often so sessions started from another wallet show up. */
 export const REFRESH_MS = 5_000;
@@ -33,7 +33,7 @@ function ids(count: bigint | undefined): bigint[] {
 }
 
 export function useChargePoints(): ChargePoint[] {
-  const { deployment } = useStePay();
+  const { deployment } = useEgePay();
   const address = deployment.contracts.MachineRegistry;
   const { data: count } = useReadContract({
     address,
@@ -55,17 +55,17 @@ export function useChargePoints(): ChargePoint[] {
 }
 
 export function useSessions(): Session[] {
-  const { deployment } = useStePay();
-  const address = deployment.contracts.StePayBilling;
+  const { deployment } = useEgePay();
+  const address = deployment.contracts.EgePayBilling;
   const { data: count } = useReadContract({
     address,
-    abi: stePayBillingAbi,
+    abi: egePayBillingAbi,
     functionName: 'sessionCount',
     query: { refetchInterval: REFRESH_MS },
   });
   const list = ids(count);
   const { data } = useReadContracts({
-    contracts: list.map((id) => ({ address, abi: stePayBillingAbi, functionName: 'sessionInfo', args: [id] }) as const),
+    contracts: list.map((id) => ({ address, abi: egePayBillingAbi, functionName: 'sessionInfo', args: [id] }) as const),
     query: { refetchInterval: REFRESH_MS },
   });
   return list

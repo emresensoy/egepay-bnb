@@ -1,4 +1,4 @@
-// Deploys MachineRegistry, UsageMeter and StePayBilling, links them, and writes the addresses to
+// Deploys MachineRegistry, UsageMeter and EgePayBilling, links them, and writes the addresses to
 // deployments/<network>.json at the repository root.
 //
 //   npx hardhat run scripts/deploy.ts --network bscTestnet
@@ -37,8 +37,8 @@ const registry = await viem.deployContract('MachineRegistry');
 console.log(`MachineRegistry ${registry.address}`);
 const meter = await viem.deployContract('UsageMeter', [registry.address]);
 console.log(`UsageMeter ${meter.address}`);
-const billing = await viem.deployContract('StePayBilling', [token, registry.address, meter.address]);
-console.log(`StePayBilling ${billing.address}`);
+const billing = await viem.deployContract('EgePayBilling', [token, registry.address, meter.address]);
+console.log(`EgePayBilling ${billing.address}`);
 
 for (const hash of [
   await registry.write.setBilling([billing.address]),
@@ -57,12 +57,12 @@ const deployment = {
   contracts: {
     MachineRegistry: registry.address,
     UsageMeter: meter.address,
-    StePayBilling: billing.address,
+    EgePayBilling: billing.address,
   },
   constructorArgs: {
     MachineRegistry: [],
     UsageMeter: [registry.address],
-    StePayBilling: [getAddress(token), registry.address, meter.address],
+    EgePayBilling: [getAddress(token), registry.address, meter.address],
   },
 };
 

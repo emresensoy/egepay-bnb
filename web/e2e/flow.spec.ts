@@ -1,4 +1,4 @@
-// The whole StePay flow through the web app, against a local Hardhat node:
+// The whole EgePay flow through the web app, against a local Hardhat node:
 //
 //   npm run chain -w contracts            # terminal 1
 //   npm run deploy:localhost -w contracts

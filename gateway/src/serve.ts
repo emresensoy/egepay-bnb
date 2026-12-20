@@ -1,9 +1,9 @@
-// Demo gateway service: watches StePayBilling for open sessions on any charge point registered with this
+// Demo gateway service: watches EgePayBilling for open sessions on any charge point registered with this
 // gateway's address and reports a simulated EV charge for each, so visitors of the live demo can run the whole
 // flow without the CLI. Stateless across restarts: what to meter is read from the chain on every tick.
 import { formatEther, parseEther, type Address } from 'viem';
 
-import { stePayBillingAbi } from './abi.ts';
+import { egePayBillingAbi } from './abi.ts';
 import { MAX_UNITS, machineStatus, ReportOutcomeUnknownError, reportUsage } from './meter.ts';
 import type { GatewayContext } from './network.ts';
 import { createRandom, simulateCharge, UsageCounter } from './source.ts';
@@ -41,8 +41,8 @@ const log = (message: string) => console.log(`${new Date().toISOString().slice(0
 
 async function sessionInfo(ctx: GatewayContext, sessionId: bigint) {
   const [machineId, renter, startedAt, , open] = await ctx.publicClient.readContract({
-    address: ctx.deployment.contracts.StePayBilling,
-    abi: stePayBillingAbi,
+    address: ctx.deployment.contracts.EgePayBilling,
+    abi: egePayBillingAbi,
     functionName: 'sessionInfo',
     args: [sessionId],
   });
@@ -50,9 +50,9 @@ async function sessionInfo(ctx: GatewayContext, sessionId: bigint) {
 }
 
 export async function serve(ctx: GatewayContext, options: ServeOptions, signal: AbortSignal): Promise<void> {
-  const billing = ctx.deployment.contracts.StePayBilling;
+  const billing = ctx.deployment.contracts.EgePayBilling;
   const sessionCount = () =>
-    ctx.publicClient.readContract({ address: billing, abi: stePayBillingAbi, functionName: 'sessionCount' });
+    ctx.publicClient.readContract({ address: billing, abi: egePayBillingAbi, functionName: 'sessionCount' });
   const metered = new Map<bigint, Metered>();
   let scanned = (await sessionCount()) - options.lookback;
   if (scanned < 0n) scanned = 0n;

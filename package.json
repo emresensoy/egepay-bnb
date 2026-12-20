@@ -1,5 +1,5 @@
 {
-  "name": "stepay-bnb",
+  "name": "egepay-bnb",
   "version": "0.0.0",
   "private": true,
   "description": "Confidential machine payments on BNB Smart Chain testnet with Zama FHEVM",

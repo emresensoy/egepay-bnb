@@ -35,7 +35,7 @@ function abiOf(path: string): Abi {
 
 const registryAbi = abiOf('MachineRegistry.sol/MachineRegistry.json');
 const meterAbi = abiOf('UsageMeter.sol/UsageMeter.json');
-const billingAbi = abiOf('StePayBilling.sol/StePayBilling.json');
+const billingAbi = abiOf('EgePayBilling.sol/EgePayBilling.json');
 const tokenAbi = abiOf('mocks/ConfidentialTokenMock.sol/ConfidentialTokenMock.json');
 
 async function send(ctx: GatewayContext, address: Hex, abi: Abi, functionName: string, args: unknown[]) {
@@ -86,7 +86,7 @@ const owner = connect('localhost', devKey(1));
 const renter = connect('localhost', devKey(2));
 const all = [gateway, owner, renter];
 try {
-  const { MachineRegistry, UsageMeter, StePayBilling } = gateway.deployment.contracts;
+  const { MachineRegistry, UsageMeter, EgePayBilling } = gateway.deployment.contracts;
   const token = gateway.deployment.token;
   assert.equal(new Set(all.map((ctx) => ctx.account.address)).size, 3, 'gateway key must not be a dev account');
 
@@ -100,7 +100,7 @@ try {
   const registered = await send(owner, MachineRegistry, registryAbi, 'registerMachine', [
     gateway.account.address,
     ...(await encrypt(owner, MachineRegistry, PRICE)),
-    'ipfs://stepay-demo/charger-1',
+    'ipfs://egepay-demo/charger-1',
   ]);
   const [registeredEvent] = parseEventLogs({ abi: registryAbi, eventName: 'MachineRegistered', logs: registered.logs });
   const machineId = (registeredEvent.args as { machineId: bigint }).machineId;
@@ -109,9 +109,9 @@ try {
   console.log('renter funds escrow and starts a session');
   await send(renter, token, tokenAbi, 'mint', [renter.account.address, DEPOSIT]);
   const until = Math.floor(Date.now() / 1000) + 3600;
-  await send(renter, token, tokenAbi, 'setOperator', [StePayBilling, until]);
-  await send(renter, StePayBilling, billingAbi, 'deposit', [...(await encrypt(renter, StePayBilling, DEPOSIT))]);
-  const started = await send(renter, StePayBilling, billingAbi, 'startSession', [machineId]);
+  await send(renter, token, tokenAbi, 'setOperator', [EgePayBilling, until]);
+  await send(renter, EgePayBilling, billingAbi, 'deposit', [...(await encrypt(renter, EgePayBilling, DEPOSIT))]);
+  const started = await send(renter, EgePayBilling, billingAbi, 'startSession', [machineId]);
   const [startedEvent] = parseEventLogs({ abi: billingAbi, eventName: 'SessionStarted', logs: started.logs });
   const sessionId = (startedEvent.args as { sessionId: bigint }).sessionId;
 
@@ -134,33 +134,33 @@ try {
   const escrowOf = async () =>
     decrypt(
       renter,
-      StePayBilling,
-      await read<Hex>(renter, StePayBilling, billingAbi, 'escrowOf', [renter.account.address]),
+      EgePayBilling,
+      await read<Hex>(renter, EgePayBilling, billingAbi, 'escrowOf', [renter.account.address]),
     );
   const escrowBefore = await escrowOf();
   assert.ok(escrowBefore >= DEPOSIT);
 
   console.log('renter stops the session; billing settles from escrow');
-  await send(renter, StePayBilling, billingAbi, 'stopSession', [sessionId]);
+  await send(renter, EgePayBilling, billingAbi, 'stopSession', [sessionId]);
   const [, costHandle, outstandingHandle] = await read<[Hex, Hex, Hex]>(
     renter,
-    StePayBilling,
+    EgePayBilling,
     billingAbi,
     'sessionAmounts',
     [sessionId],
   );
-  const cost = await decrypt(renter, StePayBilling, costHandle);
+  const cost = await decrypt(renter, EgePayBilling, costHandle);
   assert.equal(cost, usage * PRICE);
-  assert.equal(await decrypt(renter, StePayBilling, outstandingHandle), 0n);
+  assert.equal(await decrypt(renter, EgePayBilling, outstandingHandle), 0n);
   const escrow = await escrowOf();
   assert.equal(escrow, escrowBefore - cost);
   const income = await decrypt(
     owner,
-    StePayBilling,
-    await read<Hex>(owner, StePayBilling, billingAbi, 'incomeOf', [machineId]),
+    EgePayBilling,
+    await read<Hex>(owner, EgePayBilling, billingAbi, 'incomeOf', [machineId]),
   );
   assert.equal(income, cost);
-  await assert.rejects(decrypt(gateway, StePayBilling, costHandle), NotEntitledError, 'gateway must not read cost');
+  await assert.rejects(decrypt(gateway, EgePayBilling, costHandle), NotEntitledError, 'gateway must not read cost');
 
   console.log(
     `ok: charge point ${id}, session ${String(sessionId)}: ${String(usage)} Wh x ${String(PRICE)} per Wh = ` +

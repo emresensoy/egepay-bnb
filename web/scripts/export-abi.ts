@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const CONTRACTS = {
   machineRegistryAbi: 'MachineRegistry.sol/MachineRegistry.json',
   usageMeterAbi: 'UsageMeter.sol/UsageMeter.json',
-  stePayBillingAbi: 'StePayBilling.sol/StePayBilling.json',
+  egePayBillingAbi: 'EgePayBilling.sol/EgePayBilling.json',
   confidentialTokenMockAbi: 'mocks/ConfidentialTokenMock.sol/ConfidentialTokenMock.json',
 };
 

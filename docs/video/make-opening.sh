@@ -42,7 +42,7 @@ ffmpeg -v error -y \
     [a][b]xfade=transition=fade:duration=0.5:offset=4[ab];
     [ab][c]xfade=transition=fade:duration=0.5:offset=8.5,
     drawbox=x=0:y=ih*0.62:w=iw:h=ih*0.26:color=black@0.55:t=fill:enable='gte(t,10)',
-    drawtext=fontfile=$bold:text='StePay':fontsize=96:fontcolor=white:x=120:y=h*0.645:alpha='min(1,max(0,(t-10)/0.6))',
+    drawtext=fontfile=$bold:text='EgePay':fontsize=96:fontcolor=white:x=120:y=h*0.645:alpha='min(1,max(0,(t-10)/0.6))',
     drawtext=fontfile=$book:text='Confidential EV charging payments on BNB Chain':fontsize=48:fontcolor=0xF0B90B:x=124:y=h*0.645+112:alpha='min(1,max(0,(t-10.3)/0.6))',
     fade=t=in:st=0:d=0.5,fade=t=out:st=14.5:d=0.5,format=yuv420p[v];
     [3:a]loudnorm=I=-18:TP=-1.5:LRA=11,afade=t=in:st=0:d=1,afade=t=out:st=13:d=2,aresample=48000[a]" \

@@ -44,7 +44,7 @@ function abiOf(path: string): Abi {
 
 const registryAbi = abiOf('MachineRegistry.sol/MachineRegistry.json');
 const meterAbi = abiOf('UsageMeter.sol/UsageMeter.json');
-const billingAbi = abiOf('StePayBilling.sol/StePayBilling.json');
+const billingAbi = abiOf('EgePayBilling.sol/EgePayBilling.json');
 
 function step(label: string): () => void {
   const started = performance.now();
@@ -99,7 +99,7 @@ const driver = connect('bscTestnet', requireKey('DRIVER_PRIVATE_KEY'));
 const auditor = connect('bscTestnet', generatePrivateKey());
 const all = [owner, gateway, driver, auditor];
 try {
-  const { MachineRegistry, UsageMeter, StePayBilling } = owner.deployment.contracts;
+  const { MachineRegistry, UsageMeter, EgePayBilling } = owner.deployment.contracts;
   const token = owner.deployment.token;
   assert.equal(new Set(all.map((ctx) => ctx.account.address)).size, 4, 'owner, gateway and driver keys must differ');
   console.log(`owner ${owner.account.address}, gateway ${gateway.account.address}, driver ${driver.account.address}`);
@@ -116,7 +116,7 @@ try {
   const registered = await send(owner, MachineRegistry, registryAbi, 'registerMachine', [
     gateway.account.address,
     ...(await encrypt(owner, MachineRegistry, PRICE)),
-    `ipfs://stepay-demo/testnet-${String(Date.now())}`,
+    `ipfs://egepay-demo/testnet-${String(Date.now())}`,
   ]);
   const [registeredEvent] = parseEventLogs({ abi: registryAbi, eventName: 'MachineRegistered', logs: registered.logs });
   const machineId = (registeredEvent.args as { machineId: bigint }).machineId;
@@ -138,12 +138,12 @@ try {
   done();
 
   done = step('driver funds escrow with an encrypted deposit and starts charging');
-  if (!(await read<boolean>(driver, token, operatorAbi, 'isOperator', [driver.account.address, StePayBilling]))) {
+  if (!(await read<boolean>(driver, token, operatorAbi, 'isOperator', [driver.account.address, EgePayBilling]))) {
     const until = Math.floor(Date.now() / 1000) + 30 * 24 * 3600;
-    await send(driver, token, operatorAbi, 'setOperator', [StePayBilling, until]);
+    await send(driver, token, operatorAbi, 'setOperator', [EgePayBilling, until]);
   }
-  await send(driver, StePayBilling, billingAbi, 'deposit', [...(await encrypt(driver, StePayBilling, DEPOSIT))]);
-  const started = await send(driver, StePayBilling, billingAbi, 'startSession', [machineId]);
+  await send(driver, EgePayBilling, billingAbi, 'deposit', [...(await encrypt(driver, EgePayBilling, DEPOSIT))]);
+  const started = await send(driver, EgePayBilling, billingAbi, 'startSession', [machineId]);
   const [startedEvent] = parseEventLogs({ abi: billingAbi, eventName: 'SessionStarted', logs: started.logs });
   const sessionId = (startedEvent.args as { sessionId: bigint }).sessionId;
   done();
@@ -153,32 +153,32 @@ try {
   done();
 
   done = step('driver stops the session; billing settles from escrow');
-  const escrowHandle = async () => read<Hex>(driver, StePayBilling, billingAbi, 'escrowOf', [driver.account.address]);
-  const escrowBefore = await decrypt(driver, StePayBilling, await escrowHandle());
-  await send(driver, StePayBilling, billingAbi, 'stopSession', [sessionId]);
+  const escrowHandle = async () => read<Hex>(driver, EgePayBilling, billingAbi, 'escrowOf', [driver.account.address]);
+  const escrowBefore = await decrypt(driver, EgePayBilling, await escrowHandle());
+  await send(driver, EgePayBilling, billingAbi, 'stopSession', [sessionId]);
   done();
 
   done = step('each party decrypts what it was granted');
   const [usageHandle, costHandle, outstandingHandle] = await read<[Hex, Hex, Hex]>(
     driver,
-    StePayBilling,
+    EgePayBilling,
     billingAbi,
     'sessionAmounts',
     [sessionId],
   );
-  const usage = await decrypt(driver, StePayBilling, usageHandle);
-  const cost = await decrypt(driver, StePayBilling, costHandle);
+  const usage = await decrypt(driver, EgePayBilling, usageHandle);
+  const cost = await decrypt(driver, EgePayBilling, costHandle);
   assert.equal(usage, ENERGY_WH);
   assert.equal(cost, ENERGY_WH * PRICE);
-  assert.equal(await decrypt(driver, StePayBilling, outstandingHandle), 0n);
-  assert.equal(await decrypt(driver, StePayBilling, await escrowHandle()), escrowBefore - cost);
-  const incomeHandle = await read<Hex>(owner, StePayBilling, billingAbi, 'incomeOf', [machineId]);
-  assert.equal(await decrypt(owner, StePayBilling, incomeHandle), cost);
-  assert.equal(await decrypt(auditor, StePayBilling, costHandle), cost);
-  assert.equal(await decrypt(auditor, StePayBilling, incomeHandle), cost);
+  assert.equal(await decrypt(driver, EgePayBilling, outstandingHandle), 0n);
+  assert.equal(await decrypt(driver, EgePayBilling, await escrowHandle()), escrowBefore - cost);
+  const incomeHandle = await read<Hex>(owner, EgePayBilling, billingAbi, 'incomeOf', [machineId]);
+  assert.equal(await decrypt(owner, EgePayBilling, incomeHandle), cost);
+  assert.equal(await decrypt(auditor, EgePayBilling, costHandle), cost);
+  assert.equal(await decrypt(auditor, EgePayBilling, incomeHandle), cost);
   const lifetime = await read<Hex>(gateway, UsageMeter, meterAbi, 'lifetimeUsage', [machineId]);
   await assert.rejects(decrypt(gateway, UsageMeter, lifetime), NotEntitledError, 'gateway must not read usage');
-  await assert.rejects(decrypt(gateway, StePayBilling, costHandle), NotEntitledError, 'gateway must not read cost');
+  await assert.rejects(decrypt(gateway, EgePayBilling, costHandle), NotEntitledError, 'gateway must not read cost');
   done();
 
   console.log(

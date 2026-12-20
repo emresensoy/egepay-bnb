@@ -1,4 +1,4 @@
-import type { TxState } from '@/lib/stepay';
+import type { TxState } from '@/lib/egepay';
 
 export function ActionStatus({ state }: { state: TxState }) {
   if (state.busy) return <p className="status busy">{state.busy}…</p>;

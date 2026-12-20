@@ -1,7 +1,7 @@
 {
-  "name": "@stepay-bnb/contracts",
+  "name": "@egepay-bnb/contracts",
   "version": "0.0.0",
-  "description": "StePay-BNB confidential machine payment contracts (Zama FHEVM, BSC testnet)",
+  "description": "EgePay-BNB confidential machine payment contracts (Zama FHEVM, BSC testnet)",
   "private": true,
   "license": "MIT",
   "type": "module",

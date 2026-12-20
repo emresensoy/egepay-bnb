@@ -7,7 +7,7 @@ import { useReadContract, useWriteContract } from 'wagmi';
 import { machineRegistryAbi } from '@/lib/abi';
 import { sameAddress, useChargePoints, useSessions, type ChargePoint } from '@/lib/data';
 import { parseTariff, shortAddress } from '@/lib/format';
-import { useAction, useEncryptUint64, useStePay } from '@/lib/stepay';
+import { useAction, useEncryptUint64, useEgePay } from '@/lib/egepay';
 
 import { ActionStatus } from './ActionStatus';
 import { ChargePointFacts } from './ChargePointFacts';
@@ -16,7 +16,7 @@ import { Sessions } from './Sessions';
 const MAX_TARIFF = 2n ** 32n - 1n; // the registry clamps tariffs to uint32 base units per Wh
 
 export function OwnerView() {
-  const { account } = useStePay();
+  const { account } = useEgePay();
   const points = useChargePoints().filter((point) => sameAddress(point.owner, account));
   const sessions = useSessions().filter((session) => points.some((point) => point.id === session.chargePointId));
   const labels = new Map(points.map((point) => [point.id, point.label]));
@@ -41,7 +41,7 @@ export function OwnerView() {
 }
 
 function RegisterChargePoint() {
-  const { deployment, network } = useStePay();
+  const { deployment, network } = useEgePay();
   const demoGateway = network.demoGateway;
   const registry = deployment.contracts.MachineRegistry;
   const encrypt = useEncryptUint64();
@@ -85,7 +85,7 @@ function RegisterChargePoint() {
           <p className="hint">
             {sameAddress(gateway, demoGateway) ? (
               <>
-                This is the StePay demo gateway. While a session is open it reports a simulated 11 kW charge, sped up
+                This is the EgePay demo gateway. While a session is open it reports a simulated 11 kW charge, sped up
                 30×, every 20 seconds for up to 10 minutes. Each reading is encrypted before it is sent.
               </>
             ) : (
@@ -111,7 +111,7 @@ function RegisterChargePoint() {
 }
 
 function OwnedChargePoint({ point }: { point: ChargePoint }) {
-  const { deployment } = useStePay();
+  const { deployment } = useEgePay();
   const registry = deployment.contracts.MachineRegistry;
   const encrypt = useEncryptUint64();
   const { writeContractAsync } = useWriteContract();

@@ -9,7 +9,7 @@ import {ReentrancyGuardTransient} from "@openzeppelin/contracts/utils/Reentrancy
 import {MachineRegistry} from "./MachineRegistry.sol";
 import {UsageMeter} from "./UsageMeter.sol";
 
-/// @title StePayBilling
+/// @title EgePayBilling
 /// @notice Rental sessions, renter escrow and settlement in an ERC-7984 confidential token.
 ///
 /// Flow: the renter makes this contract an operator on the token and deposits an encrypted amount into escrow. An
@@ -27,7 +27,7 @@ import {UsageMeter} from "./UsageMeter.sol";
 /// - a machine's income: its owner and its auditor.
 /// Grants are made when a value is written, so an auditor added later sees only later values, and a removed auditor
 /// keeps what was already shared.
-contract StePayBilling is ZamaBscConfig, ReentrancyGuardTransient {
+contract EgePayBilling is ZamaBscConfig, ReentrancyGuardTransient {
     IERC7984 public immutable token;
     MachineRegistry public immutable registry;
     UsageMeter public immutable meter;

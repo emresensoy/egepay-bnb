@@ -19,7 +19,7 @@ async function deploy() {
   const token = await viem.deployContract('ConfidentialTokenMock');
   const registry = await viem.deployContract('MachineRegistry');
   const meter = await viem.deployContract('UsageMeter', [registry.address]);
-  const billing = await viem.deployContract('StePayBilling', [token.address, registry.address, meter.address]);
+  const billing = await viem.deployContract('EgePayBilling', [token.address, registry.address, meter.address]);
   await registry.write.setBilling([billing.address]);
   await meter.write.setBilling([billing.address]);
   return { token, registry, meter, billing };
@@ -192,7 +192,7 @@ void describe('UsageMeter', () => {
   });
 });
 
-void describe('StePayBilling', () => {
+void describe('EgePayBilling', () => {
   let machineId: bigint;
 
   beforeEach(async () => {

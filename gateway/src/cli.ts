@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// StePay gateway simulator. Plays the charge point's gateway: meters delivered energy (Wh), encrypts it for
+// EgePay gateway simulator. Plays the charge point's gateway: meters delivered energy (Wh), encrypts it for
 // the UsageMeter and reports it on-chain. Plaintext readings never leave this process.
 import { parseArgs } from 'node:util';
 
@@ -10,7 +10,7 @@ import { DEFAULT_SERVE_OPTIONS, serve } from './serve.ts';
 import { connect, isNetworkName, loadEnv, NETWORK_NAMES, type GatewayContext, type NetworkName } from './network.ts';
 import { readStdin, simulateCharge, UsageCounter, type SimulatedChargeOptions } from './source.ts';
 
-const USAGE = `Usage: stepay-gateway <command> [options]
+const USAGE = `Usage: egepay-gateway <command> [options]
 
 Commands:
   info                         Gateway address, balance and contract addresses
@@ -21,7 +21,7 @@ Commands:
                                point that names this gateway, until each session stops or hits --max-minutes
 
 Options:
-  --network <name>             ${NETWORK_NAMES.join(' | ')} (default: $STEPAY_NETWORK or localhost)
+  --network <name>             ${NETWORK_NAMES.join(' | ')} (default: $EGEPAY_NETWORK or localhost)
   --interval <seconds>         run, serve: seconds between reports (default 30; serve 20)
   --source <sim|stdin>         run: simulated EV charge, or one integer (Wh) per line on stdin (default sim)
   --power <kW>                 run --source sim, serve: charger's maximum power (default 11)
@@ -78,7 +78,7 @@ async function info(ctx: GatewayContext): Promise<void> {
   console.log(`balance         ${formatEther(balance)} ${ctx.publicClient.chain.nativeCurrency.symbol}`);
   console.log(`MachineRegistry ${contracts.MachineRegistry}`);
   console.log(`UsageMeter      ${contracts.UsageMeter}`);
-  console.log(`StePayBilling   ${contracts.StePayBilling}`);
+  console.log(`EgePayBilling   ${contracts.EgePayBilling}`);
   console.log(`token           ${token}`);
 }
 
@@ -209,7 +209,7 @@ async function main(): Promise<void> {
   }
 
   loadEnv();
-  const networkName = values.network ?? process.env.STEPAY_NETWORK ?? 'localhost';
+  const networkName = values.network ?? process.env.EGEPAY_NETWORK ?? 'localhost';
   if (!isNetworkName(networkName)) fail(`unknown network ${JSON.stringify(networkName)}`);
   const network: NetworkName = networkName;
 

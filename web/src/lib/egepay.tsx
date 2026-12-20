@@ -10,28 +10,28 @@ import { useConfig, useConnection } from 'wagmi';
 import { waitForTransactionReceipt } from 'wagmi/actions';
 
 import { errorMessage } from './format';
-import { networkFor, type Deployment, type StePayNetwork } from './networks';
+import { networkFor, type Deployment, type EgePayNetwork } from './networks';
 
-export interface StePayContext {
+export interface EgePayContext {
   account: Address;
-  network: StePayNetwork;
+  network: EgePayNetwork;
   deployment: Deployment;
-  /** True once the user signed a decryption permit covering every StePay contract and the token. */
+  /** True once the user signed a decryption permit covering every EgePay contract and the token. */
   unlocked: boolean;
   unlock: () => void;
   unlocking: boolean;
 }
 
-const Context = createContext<StePayContext | null>(null);
+const Context = createContext<EgePayContext | null>(null);
 
-export function useStePay(): StePayContext {
+export function useEgePay(): EgePayContext {
   const value = useContext(Context);
-  if (!value) throw new Error('useStePay must be used inside <StePayProvider>');
+  if (!value) throw new Error('useEgePay must be used inside <EgePayProvider>');
   return value;
 }
 
-/** Renders `fallback` until a wallet is connected to a network with a StePay deployment. */
-export function StePayProvider({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
+/** Renders `fallback` until a wallet is connected to a network with a EgePay deployment. */
+export function EgePayProvider({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
   const { address, chainId } = useConnection();
   const network = networkFor(chainId);
   const deployment = network?.deployment;
@@ -41,7 +41,7 @@ export function StePayProvider({ children, fallback }: { children: ReactNode; fa
         ? [
             deployment.contracts.MachineRegistry,
             deployment.contracts.UsageMeter,
-            deployment.contracts.StePayBilling,
+            deployment.contracts.EgePayBilling,
             deployment.token,
           ]
         : [],
@@ -51,7 +51,7 @@ export function StePayProvider({ children, fallback }: { children: ReactNode; fa
   const grant = useGrantPermit();
 
   if (!address || !network || !deployment) return <>{fallback}</>;
-  const value: StePayContext = {
+  const value: EgePayContext = {
     account: address,
     network,
     deployment,
@@ -96,7 +96,7 @@ export function useAction() {
 
 /** Encrypts one uint64 for `contract`, bound to the connected account. */
 export function useEncryptUint64() {
-  const { account } = useStePay();
+  const { account } = useEgePay();
   const encrypt = useEncrypt();
   return useCallback(
     async (contract: Address, value: bigint): Promise<readonly [Hex, Hex]> => {
