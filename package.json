@@ -9,12 +9,13 @@
     "npm": ">=10"
   },
   "workspaces": [
-    "contracts"
+    "contracts",
+    "gateway"
   ],
   "scripts": {
     "compile": "npm run compile -w contracts",
     "test": "npm run test -w contracts",
-    "lint": "npm run lint -w contracts"
+    "lint": "npm run lint -w contracts && npm run lint -w gateway"
   },
   "overrides": {
     "ws@>=8.0.0 <8.23.0": "^8.23.0",
