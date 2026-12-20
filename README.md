@@ -11,11 +11,11 @@ Entry for the BNB Privacy Hackathon (HackQuest), Zama track "Confidential Onchai
 
 ## Repository layout
 
-| Path         | Contents                                                                 |
-| ------------ | ------------------------------------------------------------------------ |
-| `contracts/` | Solidity contracts and tests (Hardhat 3, `@fhevm/hardhat-plugin-v3`)     |
-| `gateway/`   | Machine gateway simulator (TypeScript CLI), planned                      |
-| `web/`       | Owner / renter / auditor web app, planned                                |
+| Path         | Contents                                                                               |
+| ------------ | -------------------------------------------------------------------------------------- |
+| `contracts/` | Solidity contracts and tests (Hardhat 3, `@fhevm/hardhat-plugin-v3`)                   |
+| `gateway/`   | Machine gateway simulator: encrypts usage and reports it ([README](gateway/README.md)) |
+| `web/`       | Owner / renter / auditor web app, planned                                              |
 
 ## Requirements
 
@@ -26,7 +26,10 @@ Entry for the BNB Privacy Hackathon (HackQuest), Zama track "Confidential Onchai
 ```bash
 npm install
 npm test          # compiles and runs the contract tests in FHEVM mock mode
+npm run lint      # contracts and gateway
 ```
+
+The local end-to-end run (Hardhat node, deploy, gateway CLI) is described in [gateway/README.md](gateway/README.md).
 
 For BSC testnet, copy `.env.example` to `.env` and fill in the testnet keys. `.env` is git-ignored.
 
