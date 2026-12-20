@@ -5,7 +5,7 @@ the matching field. Before submitting, check the field names and length limits o
 
 ## Project name
 
-EgePay-BNB
+EgePay
 
 ## Track
 
