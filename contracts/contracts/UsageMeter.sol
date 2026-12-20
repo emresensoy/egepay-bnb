@@ -7,16 +7,16 @@ import {ZamaBscConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {MachineRegistry} from "./MachineRegistry.sol";
 
 /// @title UsageMeter
-/// @notice Receives encrypted usage readings (spindle-minutes, cycles, ...) from each machine's gateway while a
+/// @notice Receives encrypted usage readings (Wh delivered by a charge point, ...) from each machine's gateway while a
 /// rental session is open, and keeps encrypted totals.
 /// @dev Who can decrypt:
 /// - the open session's usage: the machine owner, the session's renter, the machine's auditor, and the billing
 ///   contract when it closes the session;
-/// - a machine's lifetime usage (its production volume): the owner and the auditor.
+/// - a machine's lifetime usage (for a charge point, its energy throughput): the owner and the auditor.
 /// The gateway encrypts readings but is not granted access to any total.
 ///
 /// Public: which machine reported, when, and how many reports. A gateway that reports at a fixed interval during a
-/// session, sending an encrypted zero while the machine idles, keeps the report count from tracking production.
+/// session, sending an encrypted zero while the machine idles, keeps the report count from tracking actual use.
 contract UsageMeter is ZamaBscConfig {
     /// @notice Readings and session totals are clamped to this bound, so that `price * usage` fits in 64 bits.
     uint64 public constant MAX_USAGE = type(uint32).max;
@@ -134,7 +134,7 @@ contract UsageMeter is ZamaBscConfig {
         return _meters[machineId].sessionUsage;
     }
 
-    /// @notice Encrypted usage of every session on the machine: its production volume.
+    /// @notice Encrypted usage of every session on the machine: its total throughput.
     function lifetimeUsage(uint256 machineId) external view returns (euint64) {
         return _meters[machineId].lifetimeUsage;
     }

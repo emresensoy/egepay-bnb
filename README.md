@@ -1,9 +1,12 @@
 # StePay-BNB: Confidential Machine Payments
 
-Industrial machines (CNC, EtherCAT-controlled equipment) are rented and billed per use. Putting usage and prices on a
-public chain leaks a factory's production volume and negotiated prices. StePay-BNB keeps both encrypted with
-[Zama FHEVM](https://docs.zama.org/protocol) on BNB Smart Chain testnet: the contract computes
-`cost = price × usage` on encrypted values and settles in the confidential token cUSDCMock (ERC-7984).
+EV fleets charge at shared charge points and pay per kWh. On a public chain, per-session energy and negotiated
+tariffs leak which fleet charges where and how much, and what each operator charges each customer. StePay-BNB keeps
+both encrypted with [Zama FHEVM](https://docs.zama.org/protocol) on BNB Smart Chain testnet. The contract computes
+`cost = tariff × energy` on encrypted values and settles in the confidential token cUSDCMock (ERC-7984).
+
+The contracts work for any machine billed per unit of use. In this repository, the "machine" is a charge point, the
+"renter" is a driver or fleet, and the usage unit is Wh.
 
 Entry for the BNB Privacy Hackathon (HackQuest), Zama track "Confidential Onchain Finance".
 
