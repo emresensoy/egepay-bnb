@@ -1,7 +1,7 @@
 # X thread draft
 
-Draft only: do not post until the repository is public and the video is uploaded. Replace `<video>` with the video
-link. Each post is under 280 characters; X counts every URL as 23. Paragraphs are single lines so they paste cleanly.
+Draft only: post after the video is uploaded. Attach `media/egepay-pitch.mp4` to the first post, or replace `<video>`
+with its link. Each post is under 280 characters; X counts every URL as 23. Paragraphs are single lines so they paste cleanly.
 
 **1/8**
 
