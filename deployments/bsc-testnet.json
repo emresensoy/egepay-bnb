@@ -1,0 +1,21 @@
+{
+  "chainId": 97,
+  "deployer": "0x888d6ec726c604897f219c07f1e3375d3aad4f71",
+  "deployedAt": "2026-12-20T12:39:50.605Z",
+  "blockNumber": 149578425,
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "contracts": {
+    "MachineRegistry": "0x6e7494d418404336bc0683859d99d06ba2172518",
+    "UsageMeter": "0x5703834d605496099108a44b069891db305a2fb9",
+    "StePayBilling": "0xbeee3c8d1a39b499f327fe19afe2e0530eb5821b"
+  },
+  "constructorArgs": {
+    "MachineRegistry": [],
+    "UsageMeter": ["0x6e7494d418404336bc0683859d99d06ba2172518"],
+    "StePayBilling": [
+      "0xbD875FBC6048461f703691793049Da082CeF9e78",
+      "0x6e7494d418404336bc0683859d99d06ba2172518",
+      "0x5703834d605496099108a44b069891db305a2fb9"
+    ]
+  }
+}
