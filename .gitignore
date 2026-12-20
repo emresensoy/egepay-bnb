@@ -27,3 +27,4 @@ web/test-results/
 web/playwright-report/
 *.tsbuildinfo
 media/
+.venv/

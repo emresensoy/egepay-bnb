@@ -50,6 +50,27 @@ Editing notes:
 - Waits for encryption (about 4–6 s) and confirmations (about 5 s) are real time. Keep the first one with a caption
   such as "encrypting in your browser…". Speed the rest up 4×.
 
+## Finished video
+
+`web/scripts/build-pitch.mjs` builds the whole 2:47 video from the recordings, the opening shot and the music:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install piper-tts      # once
+# once: put en_US-ljspeech-high.onnx and .onnx.json from huggingface.co/rhasspy/piper-voices in media/tts/
+PLAYWRIGHT_CHROMIUM_PATH=<chromium> node web/scripts/build-pitch.mjs
+```
+
+- **Narration.** A synthetic voice (Piper, LJ Speech voice; the dataset is public domain) reads
+  `docs/video/narration.txt`. That file has the script below, spelled out for the voice. Delete `media/tts/*.wav`
+  after you change the text.
+- **Scenes.** The public-ledger illustration (labelled as made-up data), the architecture diagram with highlights,
+  "What the chain sees" (two real testnet transactions, decoded from RPC) and the closing card with credits are
+  HTML scenes, rendered frame by frame.
+- **App footage.** The app segments come from the recordings with speed ramps, a "fast-forward" tag and captions.
+- **Audio.** The music ducks under the voice. The mix is normalised to −14 LUFS for YouTube and X.
+
+Output: `media/stepay-pitch.mp4` (1080p30, H.264 + AAC) and `media/stepay-pitch.srt`.
+
 ## Script
 
 | Time      | Shot (picture)                                                                                                                                                                                                      | Narration (voice-over)                                                                                                                                                                                                                                                                      |
