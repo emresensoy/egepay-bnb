@@ -1,7 +1,7 @@
 # X thread draft
 
-Draft only: post after the video is uploaded. Attach `media/egepay-pitch.mp4` to the first post, or replace `<video>`
-with its link. Each post is under 280 characters; X counts every URL as 23. Paragraphs are single lines so they paste cleanly.
+Posted as a single long post: https://x.com/emresensoy/status/2134665645375557969. The thread below is kept as an
+alternative. Each post is under 280 characters; X counts every URL as 23. Paragraphs are single lines so they paste cleanly.
 
 **1/8**
 
@@ -53,7 +53,7 @@ Next: meter readings signed in a secure element, per-fleet tariffs, encrypted pr
 
 Built for the BNB Privacy Hackathon, Zama track "Confidential Onchain Finance".
 
-Code: https://github.com/emresensoy/egepay-bnb Demo video: <video>
+Code: https://github.com/emresensoy/egepay-bnb Demo video: https://youtu.be/QCcsJo3I12s
 
 Thanks @BNBCHAIN and @zama for the tooling. Feedback welcome.
 

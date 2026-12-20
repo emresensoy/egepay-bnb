@@ -8,7 +8,7 @@ Entry for the BNB Privacy Hackathon (HackQuest), Zama track "Confidential Onchai
 
 - **Live demo:** https://www.egerobotics.com/egepay/ (BNB Smart Chain testnet, any injected wallet such as MetaMask)
 - **Contracts:** deployed and verified on BSC testnet ([addresses](#deployed-contracts))
-- **Pitch video script:** [docs/pitch-video.md](docs/pitch-video.md)
+- **Pitch video (2:47):** https://youtu.be/QCcsJo3I12s (script: [docs/pitch-video.md](docs/pitch-video.md))
 - **Hackathon submission text:** [docs/submission.md](docs/submission.md)
 
 ## The problem

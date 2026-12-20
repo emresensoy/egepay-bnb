@@ -1,8 +1,7 @@
 # HackQuest submission
 
 Draft text for the BNB Privacy Hackathon submission form. Each section maps to a usual HackQuest field: copy it into
-the matching field. Before submitting, check the field names and length limits on the actual form, and fill in the
-items marked `TODO`.
+the matching field. Before submitting, check the field names and length limits on the actual form.
 
 ## Project name
 
@@ -23,7 +22,7 @@ Zama FHE.
 | ------------------- | ----------------------------------------------------------------------------------- |
 | Live demo (app)     | https://www.egerobotics.com/egepay/                                                 |
 | Code                | https://github.com/emresensoy/egepay-bnb                                            |
-| Video pitch         | `TODO: video link`                                                                  |
+| Video pitch         | https://youtu.be/QCcsJo3I12s                                                        |
 | Social introduction | https://x.com/emresensoy/status/2134665645375557969                                 |
 | EgePayBilling       | https://testnet.bscscan.com/address/0xb3ae11ef9991c8d8c53c3c56c26662a8889371f6#code |
 | UsageMeter          | https://testnet.bscscan.com/address/0xaa84dfce68900d913e4822d070e3d448723e20f9#code |
